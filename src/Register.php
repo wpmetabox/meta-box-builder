@@ -4,10 +4,17 @@ namespace MBB;
 use MetaBox\Support\Arr;
 
 class Register {
+	public const CACHE_OPTION = 'mbb_meta_boxes';
+
 	private $meta_box_post_ids = [];
 
 	public function __construct() {
 		add_filter( 'rwmb_meta_boxes', [ $this, 'register_meta_box' ] );
+		add_action( 'save_post_meta-box', [ self::class, 'clear_cache' ] );
+		add_action( 'deleted_post_meta-box', [ self::class, 'clear_cache' ] );
+		foreach ( [ 'added', 'updated', 'deleted' ] as $action ) {
+			add_action( "{$action}_post_meta", [ $this, 'clear_cache_on_meta_change' ], 10, 3 );
+		}
 	}
 
 	public function register_meta_box( $meta_boxes ): array {
@@ -65,11 +72,34 @@ class Register {
 	}
 
 	public function get_database_meta_boxes(): array {
-		$meta_boxes = JsonService::get_meta_boxes( [
-			'post_status' => 'publish',
-		], 'full' );
+		$lang  = self::get_cache_key();
+		$cache = get_option( self::CACHE_OPTION );
+		// Plugin update may change unparse output.
+		$cache = is_array( $cache ) && ( $cache['version'] ?? '' ) === MBB_VER ? $cache : [ 'version' => MBB_VER ];
+		if ( isset( $cache[ $lang ] ) && is_array( $cache[ $lang ] ) ) {
+			return $cache[ $lang ];
+		}
+		$cache[ $lang ] = JsonService::get_meta_boxes( [ 'post_status' => 'publish' ], 'full' );
+		update_option( self::CACHE_OPTION, $cache, false );
+		return $cache[ $lang ];
+	}
 
-		return $meta_boxes;
+	private static function get_cache_key(): string {
+		$lang = apply_filters( 'wpml_current_language', null );
+		if ( ! $lang && function_exists( 'pll_current_language' ) ) {
+			$lang = pll_current_language();
+		}
+		return $lang ? (string) $lang : 'default';
+	}
+
+	public static function clear_cache(): void {
+		delete_option( self::CACHE_OPTION );
+	}
+
+	public function clear_cache_on_meta_change( $meta_ids, int $object_id, string $meta_key ): void {
+		if ( in_array( $meta_key, [ 'meta_box', 'settings', 'fields' ], true ) && get_post_type( $object_id ) === 'meta-box' ) {
+			self::clear_cache();
+		}
 	}
 
 	public function enqueue_assets(): void {
