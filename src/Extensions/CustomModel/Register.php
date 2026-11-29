@@ -9,7 +9,8 @@ use MetaBox\CustomTable\Model\Model;
 use WP_Query;
 
 class Register {
-	public const CACHE_OPTION = 'mbb_models';
+	public const CACHE_OPTION           = 'mbb_models';
+	private const JSON_SIGNATURE_OPTION = 'mbb_models_json_signature';
 
 	public function __construct() {
 		$this->register_post_type();
@@ -77,22 +78,19 @@ class Register {
 	}
 
 	public function register_models(): void {
+		$models     = get_option( self::CACHE_OPTION, false );
 		$local_json = LocalJson::is_enabled();
 
 		if ( $local_json ) {
-			$models = self::query_models_from_json();
-			// Keep mbb_models in sync for Data::get_models() (post_id, columns, keys).
-			// Strict compare: key-order drift updates once, then matches JSON thereafter.
-			$cached = get_option( self::CACHE_OPTION, false );
-			if ( ! is_array( $cached ) || $cached !== $models ) {
+			$signature = JsonService::get_files_signature();
+			if ( ! is_array( $models ) || get_option( self::JSON_SIGNATURE_OPTION, '' ) !== $signature ) {
+				$models = self::query_models_from_json();
 				update_option( self::CACHE_OPTION, $models, true );
+				update_option( self::JSON_SIGNATURE_OPTION, $signature, true );
 			}
-		} else {
-			$models = get_option( self::CACHE_OPTION, false );
-			if ( ! is_array( $models ) ) {
-				$models = self::query_models();
-				update_option( self::CACHE_OPTION, $models, true );
-			}
+		} elseif ( ! is_array( $models ) ) {
+			$models = self::query_models();
+			update_option( self::CACHE_OPTION, $models, true );
 		}
 
 		foreach ( $models as $name => $args ) {
@@ -233,7 +231,7 @@ class Register {
 	public static function query_models_from_json(): array {
 		$models = self::query_models();
 
-		foreach ( JsonService::get_unparsed( 'mb-model' ) as $item ) {
+		foreach ( JsonService::get_registration_items( 'mb-model' ) as $item ) {
 			$model = $item['data']['model'] ?? [];
 			if ( ! is_array( $model ) || empty( $model['name'] ) || empty( $model['table'] ) ) {
 				continue;
@@ -252,6 +250,7 @@ class Register {
 
 	public static function clear_cache(): void {
 		delete_option( self::CACHE_OPTION );
+		delete_option( self::JSON_SIGNATURE_OPTION );
 	}
 
 	/**

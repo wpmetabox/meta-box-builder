@@ -14,13 +14,28 @@ class JsonService {
 	private static $unparsed = null;
 
 	/**
+	 * Files signature for the current request.
+	 *
+	 * @var string|null
+	 */
+	private static $signature = null;
+
+	/**
+	 * Registration items grouped by post type for this request.
+	 *
+	 * @var array<string, array<int, array{file: string, data: array}>>|null
+	 */
+	private static $registration = null;
+
+	/**
 	 * Per-post-type cache for get_json().
 	 *
 	 * @var array<string, array>
 	 */
 	private static $json_items = [];
 
-	private const DIFF_JSON_FLAGS = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+	private const DIFF_JSON_FLAGS    = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+	private const REGISTRATION_CACHE = 'mbb_json_registration';
 
 	/**
 	 * Compare/sync payload for Local JSON vs database (cached per post type).
@@ -53,12 +68,62 @@ class JsonService {
 		return self::$unparsed[ $post_type ] ?? [];
 	}
 
+	public static function get_files_signature(): string {
+		// shortcut: misses same-second edits that keep the file size; hash file contents if that happens.
+		return self::$signature ??= md5(
+			MBB_VER . wp_json_encode(
+				array_map(
+					static fn( string $file ): array => file_exists( $file ) ? [ $file, filemtime( $file ), filesize( $file ) ] : [ $file ],
+					self::get_files()
+				)
+			)
+		);
+	}
+
+	/**
+	 * Cached unparsed registration items (file + data) for Local JSON mode.
+	 *
+	 * @return array<int, array{file: string, data: array}>
+	 */
+	public static function get_registration_items( string $post_type ): array {
+		if ( null === self::$registration ) {
+			$signature = self::get_files_signature();
+			$cache     = get_option( self::REGISTRATION_CACHE );
+
+			if ( ! is_array( $cache ) || ( $cache['signature'] ?? '' ) !== $signature ) {
+				// Reset request cache so edits in the same request are not overwritten by stale static data.
+				self::$unparsed = null;
+				self::ensure_unparsed_cache();
+
+				$items = [];
+				foreach ( self::$unparsed as $type => $list ) {
+					foreach ( $list as $item ) {
+						$items[ $type ][] = [
+							'file' => $item['file'],
+							'data' => $item['data'],
+						];
+					}
+				}
+
+				$cache = compact( 'signature', 'items' );
+				update_option( self::REGISTRATION_CACHE, $cache, false );
+			}
+
+			self::$registration = $cache['items'];
+		}
+
+		return self::$registration[ $post_type ] ?? [];
+	}
+
 	/**
 	 * Drop request caches after files change so later reads see fresh data.
 	 */
 	public static function clear_cache(): void {
-		self::$unparsed   = null;
-		self::$json_items = [];
+		self::$unparsed     = null;
+		self::$signature    = null;
+		self::$registration = null;
+		self::$json_items   = [];
+		delete_option( self::REGISTRATION_CACHE );
 	}
 
 	private static function ensure_unparsed_cache(): void {

@@ -104,7 +104,7 @@ class Register {
 	private function get_json_settings_pages(): array {
 		$pages = [];
 
-		foreach ( JsonService::get_unparsed( 'mb-settings-page' ) as $item ) {
+		foreach ( JsonService::get_registration_items( 'mb-settings-page' ) as $item ) {
 			$data          = $item['data'];
 			$settings_page = $data['settings_page'] ?? [];
 			if ( empty( $settings_page ) || ! is_array( $settings_page ) ) {

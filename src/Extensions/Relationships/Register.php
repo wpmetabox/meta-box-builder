@@ -105,7 +105,7 @@ class Register {
 	private function get_json_relationships(): array {
 		$relationships = [];
 
-		foreach ( JsonService::get_unparsed( 'mb-relationship' ) as $item ) {
+		foreach ( JsonService::get_registration_items( 'mb-relationship' ) as $item ) {
 			$data         = $item['data'];
 			$relationship = $data['relationship'] ?? [];
 			if ( empty( $relationship ) || ! is_array( $relationship ) ) {

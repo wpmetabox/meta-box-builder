@@ -11,6 +11,10 @@ tests_add_filter( 'muplugins_loaded', function () {
 	if ( file_exists( WP_PLUGIN_DIR . '/meta-box-conditional-logic/meta-box-conditional-logic.php' ) ) {
 		require WP_PLUGIN_DIR . '/meta-box-conditional-logic/meta-box-conditional-logic.php';
 	}
+	// Custom Table is premium and needed for Custom Model tests: use the site's copy when there is one.
+	if ( file_exists( WP_PLUGIN_DIR . '/mb-custom-table/mb-custom-table.php' ) ) {
+		require WP_PLUGIN_DIR . '/mb-custom-table/mb-custom-table.php';
+	}
 	require dirname( __DIR__ ) . '/vendor/wpmetabox/meta-box/meta-box.php';
 	require dirname( __DIR__ ) . '/meta-box-builder.php';
 } );

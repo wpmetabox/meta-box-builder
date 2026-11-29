@@ -62,7 +62,7 @@ class Register {
 	private function get_json_meta_boxes(): array {
 		$meta_boxes = [];
 
-		foreach ( JsonService::get_unparsed( 'meta-box' ) as $item ) {
+		foreach ( JsonService::get_registration_items( 'meta-box' ) as $item ) {
 			if ( ! empty( $item['data'] ) ) {
 				$meta_boxes[] = $item['data'];
 			}
