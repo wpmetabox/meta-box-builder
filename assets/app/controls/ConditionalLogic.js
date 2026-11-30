@@ -11,12 +11,7 @@ import FieldInserter from './FieldInserter';
 import PersistentPanelBodyWithAdd from './PersistentPanelBodyWithAdd';
 import UpgradePanelBody from './UpgradePanelBody';
 
-const CLIPBOARD_TYPE = 'conditional_logic';
-
-// Edit-screen values, not field IDs, so they never take a field prefix.
-const wpConditionalNames = [ 'page_template', 'post_format', 'parent_id', 'post_ID', 'post_category', 'tags' ];
-
-const hasFieldId = when => Object.values( maybeArrayToObject( when, 'id' ) ).some( rule => rule.name );
+const hasRules = when => Object.values( maybeArrayToObject( when, 'id' ) ).some( rule => rule.name );
 
 const ConditionalLogic = ( {
 	defaultValue,
@@ -95,12 +90,14 @@ const ConditionalLogic = ( {
 
 const ConditionalLogicClipboard = ( { setting, updateField, panelId } ) => {
 	const pasted = useClipboard( state => state.conditional_logic );
+	const fields = useAllFields();
 	const { getPrefix } = useSettings();
 	const setPanelState = usePanelStates( state => state.setPanelState );
 
 	const copyLogic = () => {
-		useClipboard.getState().copy( CLIPBOARD_TYPE, {
+		useClipboard.getState().copyConditionalLogic( {
 			prefix: getPrefix() || '',
+			fieldIds: fields.map( field => field.id ).filter( Boolean ),
 			value: setting,
 		} );
 		window.mbbShowNotification( __( 'Copied.', 'meta-box-builder' ) );
@@ -109,19 +106,18 @@ const ConditionalLogicClipboard = ( { setting, updateField, panelId } ) => {
 	const pasteLogic = () => {
 		const sourcePrefix = pasted.prefix || '';
 		const prefix = getPrefix() || '';
+		const fieldIds = pasted.fieldIds || [];
 		const next = { ...pasted.value };
 		const when = maybeArrayToObject( next.when, 'id' );
 
 		// New ids so uncontrolled inputs remount with the pasted values.
+		// Only source-group field IDs take a prefix, even when the ID already starts with the destination prefix.
 		const fieldName = name => {
-			if ( ! name || wpConditionalNames.includes( name ) ) {
-				return name;
-			}
 			if ( sourcePrefix ) {
-				return name.startsWith( sourcePrefix ) ? `${ prefix }${ name.slice( sourcePrefix.length ) }` : name;
+				const bare = name?.startsWith( sourcePrefix ) ? name.slice( sourcePrefix.length ) : '';
+				return bare && fieldIds.includes( bare ) ? `${ prefix }${ bare }` : name;
 			}
-			// An empty source prefix still needs the destination prefix, once.
-			return prefix && ! name.startsWith( prefix ) ? `${ prefix }${ name }` : name;
+			return fieldIds.includes( name ) ? `${ prefix }${ name }` : name;
 		};
 		next.when = Object.fromEntries( Object.values( when ).map( rule => {
 			const id = uniqid();
@@ -135,8 +131,8 @@ const ConditionalLogicClipboard = ( { setting, updateField, panelId } ) => {
 
 	return (
 		<>
-			{ hasFieldId( setting.when ) && <Button variant="secondary" size="compact" onClick={ copyLogic } text={ __( 'Copy', 'meta-box-builder' ) } /> }
-			{ hasFieldId( pasted?.value?.when ) && <Button variant="secondary" size="compact" onClick={ pasteLogic } text={ __( 'Paste', 'meta-box-builder' ) } /> }
+			{ hasRules( setting.when ) && <Button variant="secondary" size="compact" onClick={ copyLogic } text={ __( 'Copy', 'meta-box-builder' ) } /> }
+			{ hasRules( pasted?.value?.when ) && <Button variant="secondary" size="compact" onClick={ pasteLogic } text={ __( 'Paste', 'meta-box-builder' ) } /> }
 		</>
 	);
 };

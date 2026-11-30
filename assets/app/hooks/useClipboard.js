@@ -19,7 +19,7 @@ const storage = {
 
 const useClipboard = create( persist( set => ( {
 	conditional_logic: null,
-	copy: ( type, value ) => set( { [ type ]: value } ),
+	copyConditionalLogic: value => set( { conditional_logic: value } ),
 } ), {
 	name: 'mbb-clipboard',
 	storage: createJSONStorage( () => storage ),
