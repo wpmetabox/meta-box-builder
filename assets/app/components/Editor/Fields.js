@@ -6,8 +6,6 @@ import getList from "../../list-functions";
 import AddFieldButton from "./AddFieldButton";
 import Field from './Field';
 
-const toolbarOpen = field => field.querySelector( ':scope > .mb-toolbar.mb-toolbar--open' );
-
 // An open options menu is portaled, but its position follows the toggle. Keep that toolbar laid out.
 const hideToolbar = field => {
 	field.classList.remove( 'mb-field--hover' );
@@ -56,9 +54,6 @@ const Fields = () => {
 		}
 
 		hideToolbar( field );
-		if ( toolbarOpen( field ) ) {
-			return;
-		}
 		hoveredRef.current = null;
 	}, [] );
 
