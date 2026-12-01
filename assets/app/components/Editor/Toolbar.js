@@ -1,9 +1,10 @@
-import { Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
-import { useState } from "@wordpress/element";
+import { DropdownMenu, Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import { useLayoutEffect, useRef, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { arrowDown, arrowUp, copy, insertAfter, insertBefore, trash } from "@wordpress/icons";
+import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
 import getList from '../../list-functions';
 import AddFieldContent from '../AddFieldContent';
+import ConditionalLogicMenuItems from '../ConditionalLogicMenuItems';
 
 const Toolbar = ( {
 	show,
@@ -13,8 +14,11 @@ const Toolbar = ( {
 	duplicateField,
 	removeField,
 	moveFieldUp,
-	moveFieldDown
+	moveFieldDown,
+	updateField,
 } ) => {
+	const toolbarRef = useRef();
+	const [ menuOpen, setMenuOpen ] = useState( false );
 	const [ action, setAction ] = useState( () => () => {} );
 	const [ isOpen, setOpen ] = useState( false );
 	const openModal = () => setOpen( true );
@@ -51,9 +55,21 @@ const Toolbar = ( {
 	const moveUp = () => moveFieldUp( field._id );
 	const moveDown = () => moveFieldDown( field._id );
 
+	// Closing the menu re-renders the toolbar without --show. Put it back while the pointer is still on this field.
+	useLayoutEffect( () => {
+		if ( menuOpen ) {
+			return;
+		}
+		const toolbar = toolbarRef.current;
+		const fieldNode = toolbar?.closest( '.mb-field' );
+		if ( fieldNode?.matches( ':hover' ) && !fieldNode.querySelector( '.mb-field:hover' ) ) {
+			toolbar.classList.add( 'mb-toolbar--show' );
+		}
+	}, [ menuOpen ] );
+
 	return (
 		<>
-			<div className={ `mb-toolbar ${ show ? 'mb-toolbar--show' : '' }` }>
+			<div className={ `mb-toolbar${ show || menuOpen ? ' mb-toolbar--show' : '' }${ menuOpen ? ' mb-toolbar--open' : '' }` } ref={ toolbarRef }>
 				<T label={ __( 'Toolbar', 'meta-box-builder' ) }>
 					<ToolbarGroup>
 						<ToolbarButton size="small" icon={ arrowUp } onClick={ moveUp } label={ __( 'Move up', 'meta-box-builder' ) } />
@@ -97,6 +113,22 @@ const Toolbar = ( {
 					<ToolbarGroup>
 						<ToolbarButton isDestructive size="small" icon={ trash } onClick={ remove } label={ __( 'Remove', 'meta-box-builder' ) } />
 					</ToolbarGroup>
+					{
+						MbbApp.extensions.conditionalLogic && (
+							<ToolbarGroup>
+								<DropdownMenu
+									icon={ moreVertical }
+									label={ __( 'Options', 'meta-box-builder' ) }
+									toggleProps={ { size: 'small' } }
+									onToggle={ setMenuOpen }
+								>
+									{ ( { onClose } ) => (
+										<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
+									) }
+								</DropdownMenu>
+							</ToolbarGroup>
+						)
+					}
 				</T>
 			</div>
 			{

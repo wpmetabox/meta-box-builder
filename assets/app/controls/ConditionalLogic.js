@@ -4,14 +4,10 @@ import { __, sprintf } from "@wordpress/i18n";
 import { trimStart } from 'lodash';
 import { getFullOptions, maybeArrayToObject, uniqid } from '../functions';
 import useAllFields from "../hooks/useAllFields";
-import useClipboard from "../hooks/useClipboard";
-import usePanelStates from "../hooks/usePanelStates";
 import useSettings from "../hooks/useSettings";
 import FieldInserter from './FieldInserter';
 import PersistentPanelBodyWithAdd from './PersistentPanelBodyWithAdd';
 import UpgradePanelBody from './UpgradePanelBody';
-
-const hasRules = when => Object.values( maybeArrayToObject( when, 'id' ) ).some( rule => rule.name );
 
 const ConditionalLogic = ( {
 	defaultValue,
@@ -67,9 +63,6 @@ const ConditionalLogic = ( {
 			title={ __( 'Conditional logic', 'meta-box-builder' ) }
 			empty={ Object.values( rules ).length === 0 }
 			onAdd={ addRule }
-			titleActions={ utm_source === 'field_settings' && (
-				<ConditionalLogicClipboard setting={ setting } updateField={ updateField } panelId={ panelId } />
-			) }
 		>
 			<div className="mb-ruleset">
 				{ Object.values( rules ).length > 0 && <Intro setting={ setting } updateField={ updateField } /> }
@@ -85,55 +78,6 @@ const ConditionalLogic = ( {
 				<Button variant="secondary" onClick={ addRule } text={ __( '+ Add Rule', 'meta-box-builder' ) } />
 			</div>
 		</PersistentPanelBodyWithAdd>
-	);
-};
-
-const ConditionalLogicClipboard = ( { setting, updateField, panelId } ) => {
-	const pasted = useClipboard( state => state.conditional_logic );
-	const fields = useAllFields();
-	const { getPrefix } = useSettings();
-	const setPanelState = usePanelStates( state => state.setPanelState );
-
-	const copyLogic = () => {
-		useClipboard.getState().copyConditionalLogic( {
-			prefix: getPrefix() || '',
-			fieldIds: fields.map( field => field.id ).filter( Boolean ),
-			value: setting,
-		} );
-		window.mbbShowNotification( __( 'Copied.', 'meta-box-builder' ) );
-	};
-
-	const pasteLogic = () => {
-		const sourcePrefix = pasted.prefix || '';
-		const prefix = getPrefix() || '';
-		const fieldIds = pasted.fieldIds || [];
-		const next = { ...pasted.value };
-		const when = maybeArrayToObject( next.when, 'id' );
-
-		// New ids so uncontrolled inputs remount with the pasted values.
-		// Only source-group field IDs take a prefix, even when the ID already starts with the destination prefix.
-		const fieldName = name => {
-			if ( sourcePrefix ) {
-				const bare = name?.startsWith( sourcePrefix ) ? name.slice( sourcePrefix.length ) : '';
-				return bare && fieldIds.includes( bare ) ? `${ prefix }${ bare }` : name;
-			}
-			return fieldIds.includes( name ) ? `${ prefix }${ name }` : name;
-		};
-		next.when = Object.fromEntries( Object.values( when ).map( rule => {
-			const id = uniqid();
-			return [ id, { ...rule, id, name: fieldName( rule.name ) } ];
-		} ) );
-
-		updateField( 'conditional_logic', next );
-		setPanelState( panelId, true );
-		window.mbbShowNotification( __( 'Pasted.', 'meta-box-builder' ) );
-	};
-
-	return (
-		<>
-			{ hasRules( setting.when ) && <Button variant="secondary" size="compact" onClick={ copyLogic } text={ __( 'Copy', 'meta-box-builder' ) } /> }
-			{ hasRules( pasted?.value?.when ) && <Button variant="secondary" size="compact" onClick={ pasteLogic } text={ __( 'Paste', 'meta-box-builder' ) } /> }
-		</>
 	);
 };
 

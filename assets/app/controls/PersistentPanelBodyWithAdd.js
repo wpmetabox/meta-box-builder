@@ -9,7 +9,6 @@ const PersistentPanelBodyWithAdd = ( {
 	children,
 	onAdd,
 	empty,
-	titleActions,
 } ) => {
 	const storedOpen = usePanelStates( state => state.panelStates[ panelId ] );
 	const setPanelState = usePanelStates( state => state.setPanelState );
@@ -35,7 +34,7 @@ const PersistentPanelBodyWithAdd = ( {
 
 	return (
 		<div className={ `components-panel__body ${ open && ! empty ? 'is-opened' : '' }` }>
-			<h2 className={ `components-panel__body-title${ titleActions ? ' has-actions' : '' }` }>
+			<h2 className="components-panel__body-title">
 				<Button
 					__next40pxDefaultSize
 					className="components-panel__body-toggle"
@@ -49,14 +48,6 @@ const PersistentPanelBodyWithAdd = ( {
 					</span>
 					{ title }
 				</Button>
-				{
-					titleActions && (
-						<>
-							<div className="mb-panel-title-actions">{ titleActions }</div>
-							<span className="mb-panel-title-fill" onClick={ toggle } />
-						</>
-					)
-				}
 			</h2>
 			{ open && ! empty && children }
 		</div>

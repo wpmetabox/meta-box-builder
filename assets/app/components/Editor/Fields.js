@@ -6,6 +6,18 @@ import getList from "../../list-functions";
 import AddFieldButton from "./AddFieldButton";
 import Field from './Field';
 
+const toolbarOpen = field => field.querySelector( ':scope > .mb-toolbar.mb-toolbar--open' );
+
+// An open options menu is portaled, but its position follows the toggle. Keep that toolbar laid out.
+const hideToolbar = field => {
+	field.classList.remove( 'mb-field--hover' );
+	const toolbar = field.querySelector( ':scope > .mb-toolbar' );
+	if ( toolbar?.classList.contains( 'mb-toolbar--open' ) ) {
+		return;
+	}
+	toolbar?.classList.remove( 'mb-toolbar--show' );
+};
+
 const Fields = () => {
 	const { fields, ...fieldActions } = getList( 'root' )();
 
@@ -28,11 +40,7 @@ const Fields = () => {
 			return;
 		}
 
-		// Hide previous field's toolbar and resize handle.
-		if ( hoveredRef.current ) {
-			hoveredRef.current.querySelector( ':scope > .mb-toolbar' )?.classList.remove( 'mb-toolbar--show' );
-			hoveredRef.current.classList.remove( 'mb-field--hover' );
-		}
+		hoveredRef.current && hideToolbar( hoveredRef.current );
 
 		hoveredRef.current = field;
 
@@ -43,18 +51,14 @@ const Fields = () => {
 
 	const handleMouseOut = useCallback( e => {
 		const field = e.target.closest( '.mb-field' );
-		if ( !field || !hoveredRef.current ) {
+		if ( !field || !hoveredRef.current || field.contains( e.relatedTarget ) ) {
 			return;
 		}
 
-		// Only hide if we're leaving this field (not entering a child).
-		const related = e.relatedTarget;
-		if ( field.contains( related ) ) {
+		hideToolbar( field );
+		if ( toolbarOpen( field ) ) {
 			return;
 		}
-
-		field.querySelector( ':scope > .mb-toolbar' )?.classList.remove( 'mb-toolbar--show' );
-		field.classList.remove( 'mb-field--hover' );
 		hoveredRef.current = null;
 	}, [] );
 
