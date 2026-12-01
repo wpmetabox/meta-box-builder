@@ -3,6 +3,7 @@ import Toggle from "../../../controls/Toggle";
 import ToggleGroup from "../../../controls/ToggleGroup";
 import { ensureArray } from "../../../functions";
 import useSettings from "../../../hooks/useSettings";
+import Input from "../../../controls/Input";
 
 export default () => {
 	const { getSetting, updateSetting } = useSettings();
