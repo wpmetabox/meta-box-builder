@@ -1,4 +1,5 @@
 import { Button, Icon } from '@wordpress/components';
+import { useState } from '@wordpress/element';
 import { chevronDown, chevronUp, plus } from '@wordpress/icons';
 import usePanelStates from '../hooks/usePanelStates';
 
@@ -10,16 +11,17 @@ const PersistentPanelBodyWithAdd = ( {
 	onAdd,
 	empty,
 } ) => {
-	const storedOpen = usePanelStates( state => state.panelStates[ panelId ] );
-	const setPanelState = usePanelStates( state => state.setPanelState );
-	const open = storedOpen ?? initialOpen;
+	const { getPanelState, setPanelState } = usePanelStates();
+	const [ open, setOpen ] = useState( getPanelState( panelId, initialOpen ) );
 
 	const toggle = () => {
 		if ( empty ) {
 			return;
 		}
 
-		setPanelState( panelId, ! open );
+		const newState = !open;
+		setOpen( newState );
+		setPanelState( panelId, newState );
 	};
 
 	const addNew = e => {
@@ -28,6 +30,7 @@ const PersistentPanelBodyWithAdd = ( {
 		}
 
 		e.stopPropagation();
+		setOpen( true );
 		setPanelState( panelId, true );
 		onAdd();
 	};

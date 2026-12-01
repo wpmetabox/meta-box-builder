@@ -1,9 +1,13 @@
 import { MenuGroup, MenuItem } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import { copySmall, pages } from '@wordpress/icons';
 import { maybeArrayToObject, uniqid } from '../functions';
 import useAllFields from '../hooks/useAllFields';
 import useClipboard from '../hooks/useClipboard';
 import useSettings from '../hooks/useSettings';
+
+// Same field types as in src/Extensions/ConditionalLogic.php.
+export const canHaveConditionalLogic = field => MbbApp.extensions.conditionalLogic && ![ 'hidden', 'tab' ].includes( field.type );
 
 const hasRules = when => Object.values( maybeArrayToObject( when, 'id' ) ).some( rule => rule.name );
 
@@ -52,10 +56,10 @@ const ConditionalLogicMenuItems = ( { field, updateField, onClose } ) => {
 
 	return (
 		<MenuGroup>
-			<MenuItem disabled={ !canCopy } onClick={ copyLogic }>
+			<MenuItem icon={ copySmall } disabled={ !canCopy } onClick={ copyLogic }>
 				{ __( 'Copy conditional logic', 'meta-box-builder' ) }
 			</MenuItem>
-			<MenuItem disabled={ !canPaste } onClick={ pasteLogic }>
+			<MenuItem icon={ pages } disabled={ !canPaste } onClick={ pasteLogic }>
 				{ __( 'Paste conditional logic', 'meta-box-builder' ) }
 			</MenuItem>
 		</MenuGroup>

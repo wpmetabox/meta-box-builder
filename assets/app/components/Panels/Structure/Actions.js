@@ -4,7 +4,7 @@ import { __ } from "@wordpress/i18n";
 import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
 import getList from '../../../list-functions';
 import AddFieldContent from '../../AddFieldContent';
-import ConditionalLogicMenuItems from '../../ConditionalLogicMenuItems';
+import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../../ConditionalLogicMenuItems';
 
 const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, removeField, moveFieldUp, moveFieldDown, updateField } ) => {
 	const [ action, setAction ] = useState( () => () => {} );
@@ -88,7 +88,7 @@ const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, remove
 								)
 							}
 							{
-								MbbApp.extensions.conditionalLogic && (
+								canHaveConditionalLogic( field ) && (
 									<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
 								)
 							}
