@@ -93,6 +93,9 @@ const Id = ( { field, componentId, updateField, ...rest } ) => {
 		setDuplicate( false );
 	};
 
+	// Pasted fields keep their IDs. Show the warning before the user types.
+	useEffect( () => checkDuplicateId( field.id ), [ ids ] );
+
 	// Only update the content if it's different from the current value
 	useEffect( () => {
 		if ( inputRef.current && inputRef.current.value !== field.id ) {

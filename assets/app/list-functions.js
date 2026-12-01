@@ -2,9 +2,11 @@ import { __ } from '@wordpress/i18n';
 import dotProp from 'dot-prop';
 import { create } from 'zustand';
 import useActiveField from './hooks/useActiveField';
-import { ensureArray, ucwords, uniqid } from './functions';
+import { ensureArray, maybeArrayToObject, remapFieldName, ucwords, uniqid } from './functions';
+import useClipboard from './hooks/useClipboard';
 import useColumns from './hooks/useColumns';
 import useNavPanel from './hooks/useNavPanel';
+import useSettings from './hooks/useSettings';
 
 const areFieldsEqual = ( a, b ) => a.length === b.length && a.every( ( field, index ) => field._id === b[ index ]._id );
 
@@ -17,6 +19,36 @@ const createNewField = type => {
 		id,
 		name: ucwords( type, '_' )
 	};
+};
+
+const getPostId = () => document.querySelector( '#post_ID' ).value;
+const getPrefix = () => useSettings.getState().getPrefix() || '';
+
+const remapConditionalLogic = ( conditionalLogic, remap ) => ( {
+	...conditionalLogic,
+	when: Object.fromEntries( Object.entries( maybeArrayToObject( conditionalLogic.when, 'id' ) ).map(
+		( [ key, rule ] ) => [ key, { ...rule, name: remapFieldName( rule.name, remap ) } ]
+	) ),
+} );
+
+// Use new internal IDs to prevent clashes with existing lists. Keep the field ID to keep the saved data.
+const pastedField = ( { fields: subFields, ...field }, remap ) => {
+	const newField = { ...field, _id: `${ field.type }_${ uniqid() }` };
+
+	if ( field.conditional_logic?.when ) {
+		newField.conditional_logic = remapConditionalLogic( field.conditional_logic, remap );
+	}
+	if ( field.type === 'group' ) {
+		createList( {
+			id: newField._id,
+			fields: ensureArray( subFields ).map( subField => pastedField( subField, remap ) ),
+		} );
+	}
+	if ( field.columns && field.columns != 12 ) {
+		useColumns.getState().addFieldId( newField._id );
+	}
+
+	return newField;
 };
 
 const lists = new Map();
@@ -130,6 +162,25 @@ const createList = ( { id = '', fields = [] } ) => {
 			// Create a new list for group fields.
 			if ( newField.type === 'group' ) {
 				createNewList( newField );
+			}
+		},
+		pasteField: () => {
+			const { field: clipboard, setField, setMoved } = useClipboard.getState();
+			const newField = pastedField( clipboard.value, {
+				sourcePrefix: clipboard.prefix,
+				prefix: getPrefix(),
+				fieldIds: clipboard.fieldIds,
+			} );
+
+			set( state => ( { fields: [ ...state.fields, newField ] } ) );
+			setFieldActive( newField._id );
+			useNavPanel.getState().setNavPanel( 'field-settings' );
+			window.mbbShowNotification( __( 'Pasted.', 'meta-box-builder' ) );
+
+			// Paste a cut field only one time.
+			if ( clipboard.mode === 'cut' ) {
+				setMoved( { postId: clipboard.postId, fieldId: clipboard.value._id, time: Date.now() } );
+				setField( null );
 			}
 		},
 		removeField: ( fieldId ) => {
@@ -263,37 +314,45 @@ const getList = id => {
 	console.error( `%cList with id "${ id }" not found.`, 'color:red' );
 };
 
+// Process a field to include sub-fields for groups.
+const buildField = field => {
+	// Deep clone the field to avoid reference issues
+	const processedField = { ...field };
+
+	// Temporary keys used in the builder.
+	delete processedField._new;
+	delete processedField._id_changed;
+	delete processedField._original_id;
+
+	// Temporary keys used by SortableJS.
+	delete processedField.chosen;
+	delete processedField.selected;
+
+	// If it's a group field, get its sub-fields
+	if ( field.type === 'group' && lists.has( field._id ) ) {
+		processedField.fields = lists.get( field._id ).getState().fields.map( buildField );
+	}
+
+	return processedField;
+};
+
 export const buildFieldsTree = () => {
 	// Get all root fields first
 	const rootFields = lists.has( 'root' )
 		? [ ...lists.get( 'root' ).getState().fields ]
 		: [];
 
-	// Process each field to include sub-fields for groups
-	const processField = field => {
-		// Deep clone the field to avoid reference issues
-		const processedField = { ...field };
-
-		// Temporary keys used in the builder.
-		delete processedField._new;
-		delete processedField._id_changed;
-		delete processedField._original_id;
-
-		// Temporary keys used by SortableJS.
-		delete processedField.chosen;
-		delete processedField.selected;
-
-		// If it's a group field, get its sub-fields
-		if ( field.type === 'group' && lists.has( field._id ) ) {
-			processedField.fields = lists.get( field._id ).getState().fields.map( processField );
-		}
-
-		return processedField;
-	};
-
 	// Process all root fields
-	return rootFields.map( processField );
+	return rootFields.map( buildField );
 };
+
+export const copyField = ( field, mode ) => useClipboard.getState().setField( {
+	mode,
+	postId: getPostId(),
+	prefix: getPrefix(),
+	fieldIds: [ ...lists.values() ].flatMap( list => list.getState().fields ).map( item => item.id ).filter( Boolean ),
+	value: buildField( field ),
+} );
 
 // Parse fields and put into the lists.
 // Recursively put groups' fields into other lists.
@@ -314,6 +373,16 @@ parseLists( MbbApp, 'root' );
 const findFieldList = fieldId => [ ...lists.values() ].find( list => list.getState().fields.some( field => field._id === fieldId ) );
 
 const setFieldActive = fieldId => useActiveField.getState().setFieldActive( fieldId );
+
+// Remove a cut field from its original field group after a paste in this tab or in another tab.
+// Compare the time because a rehydration from another tab makes a new "moved" object with the same values.
+useClipboard.subscribe( ( { moved }, prev ) => {
+	const list = moved?.time !== prev.moved?.time && moved.postId === getPostId() && findFieldList( moved.fieldId );
+	if ( list ) {
+		list.getState().removeField( moved.fieldId );
+		window.mbbShowNotification( __( 'The field has been moved. Save the field group to apply the change.', 'meta-box-builder' ) );
+	}
+} );
 
 export const isInGroup = fieldId => {
 	const list = findFieldList( fieldId );
