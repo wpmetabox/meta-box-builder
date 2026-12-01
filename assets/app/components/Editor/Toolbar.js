@@ -1,9 +1,10 @@
-import { Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import { DropdownMenu, Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { arrowDown, arrowUp, copy, insertAfter, insertBefore, trash } from "@wordpress/icons";
+import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
 import getList from '../../list-functions';
 import AddFieldContent from '../AddFieldContent';
+import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../ConditionalLogicMenuItems';
 
 const Toolbar = ( {
 	show,
@@ -13,7 +14,8 @@ const Toolbar = ( {
 	duplicateField,
 	removeField,
 	moveFieldUp,
-	moveFieldDown
+	moveFieldDown,
+	updateField,
 } ) => {
 	const [ action, setAction ] = useState( () => () => {} );
 	const [ isOpen, setOpen ] = useState( false );
@@ -97,6 +99,22 @@ const Toolbar = ( {
 					<ToolbarGroup>
 						<ToolbarButton isDestructive size="small" icon={ trash } onClick={ remove } label={ __( 'Remove', 'meta-box-builder' ) } />
 					</ToolbarGroup>
+					{
+						canHaveConditionalLogic( field ) && (
+							<ToolbarGroup>
+								<DropdownMenu
+									icon={ moreVertical }
+									label={ __( 'Options', 'meta-box-builder' ) }
+									toggleProps={ { size: 'small' } }
+									popoverProps={ { variant: undefined } } // Use the default popover style, not the toolbar one.
+								>
+									{ ( { onClose } ) => (
+										<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
+									) }
+								</DropdownMenu>
+							</ToolbarGroup>
+						)
+					}
 				</T>
 			</div>
 			{

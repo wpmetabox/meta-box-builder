@@ -4,8 +4,9 @@ import { __ } from "@wordpress/i18n";
 import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
 import getList from '../../../list-functions';
 import AddFieldContent from '../../AddFieldContent';
+import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../../ConditionalLogicMenuItems';
 
-const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, removeField, moveFieldUp, moveFieldDown } ) => {
+const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, removeField, moveFieldUp, moveFieldDown, updateField } ) => {
 	const [ action, setAction ] = useState( () => () => {} );
 	const [ isOpen, setOpen ] = useState( false );
 	const openModal = () => setOpen( true );
@@ -84,6 +85,11 @@ const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, remove
 											{ __( 'Add a sub-field at the end', 'meta-box-builder' ) }
 										</MenuItem>
 									</MenuGroup>
+								)
+							}
+							{
+								canHaveConditionalLogic( field ) && (
+									<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
 								)
 							}
 							<MenuGroup>
