@@ -1,6 +1,7 @@
 import { RawHTML, useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from "@wordpress/i18n";
 import { useFetch } from "../hooks/useFetch";
+import { hasField } from '../list-functions';
 import useSettings from '../hooks/useSettings';
 import DivRow from './DivRow';
 
@@ -80,11 +81,18 @@ const Id = ( { field, componentId, updateField, ...rest } ) => {
 		checkDuplicateId( filteredContent );
 	};
 
+	// A field deleted in this field group stays in the saved list until the next save.
+	const countsAsDuplicate = existing => {
+		const postId = existing.link && new URL( existing.link, location.href ).searchParams.get( 'post' );
+		const inThisGroup = postId === document.querySelector( '#post_ID' ).value;
+		return !inThisGroup || hasField( existing._id );
+	};
+
 	const checkDuplicateId = value => {
 		const finalId = prefix + value;
-		// Has a duplicate and not the current field
-		if ( ids[ finalId ] !== undefined && ids[ finalId ]?._id !== field._id ) {
-			setExistingFieldGroup( ids[ finalId ] );
+		const existing = ids[ finalId ];
+		if ( existing && existing._id !== field._id && countsAsDuplicate( existing ) ) {
+			setExistingFieldGroup( existing );
 			setDuplicate( true );
 			return;
 		}

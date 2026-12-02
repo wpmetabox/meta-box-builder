@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { isEqual } from 'lodash';
-import { buildFieldsTree, lists } from '../list-functions';
+import { applyPendingMove, buildFieldsTree, lists } from '../list-functions';
 import useSettings from './useSettings';
 
 const useUnsavedChanges = () => {
@@ -18,8 +18,11 @@ const useUnsavedChanges = () => {
 		setHasUnsavedChanges( false );
 	};
 
-	// Capture initial state to compare against for change detection
-	useEffect( captureInitialState, [] );
+	// Capture the initial state. Apply a pending move after the subscriptions below, so the removal counts as a change.
+	useEffect( () => {
+		captureInitialState();
+		setTimeout( applyPendingMove );
+	}, [] );
 
 	const detectChanges = () => {
 		const currentSettings = useSettings.getState().settings;

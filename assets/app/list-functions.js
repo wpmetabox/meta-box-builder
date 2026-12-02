@@ -372,17 +372,33 @@ parseLists( MbbApp, 'root' );
 
 const findFieldList = fieldId => [ ...lists.values() ].find( list => list.getState().fields.some( field => field._id === fieldId ) );
 
+export const hasField = fieldId => !!findFieldList( fieldId );
+
 const setFieldActive = fieldId => useActiveField.getState().setFieldActive( fieldId );
 
 // Remove a cut field from its original field group after a paste in this tab or in another tab.
+const removeMovedField = moved => {
+	if ( !moved || moved.postId !== getPostId() ) {
+		return;
+	}
+	const list = findFieldList( moved.fieldId );
+	if ( !list ) {
+		return;
+	}
+	list.getState().removeField( moved.fieldId );
+	window.mbbShowNotification?.( __( 'The field has been moved. Save the field group to apply the change.', 'meta-box-builder' ) );
+};
+
 // Compare the time because a rehydration from another tab makes a new "moved" object with the same values.
 useClipboard.subscribe( ( { moved }, prev ) => {
-	const list = moved?.time !== prev.moved?.time && moved.postId === getPostId() && findFieldList( moved.fieldId );
-	if ( list ) {
-		list.getState().removeField( moved.fieldId );
-		window.mbbShowNotification( __( 'The field has been moved. Save the field group to apply the change.', 'meta-box-builder' ) );
+	if ( !moved || moved.time === prev.moved?.time ) {
+		return;
 	}
+	removeMovedField( moved );
 } );
+
+// The store hydrates before this file subscribes, so a paste made while this tab was closed is still pending.
+export const applyPendingMove = () => removeMovedField( useClipboard.getState().moved );
 
 export const isInGroup = fieldId => {
 	const list = findFieldList( fieldId );
