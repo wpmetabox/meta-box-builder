@@ -56,6 +56,7 @@ class Register {
 		}
 
 		// Sort by order (ascending), default 0 if missing.
+		array_multisort( array_map( fn( $mb ) => (int) ( $mb['order'] ?? 0 ), $collected ), array_keys( $collected ), $collected );
 		usort( $collected, function ( $a, $b ) {
 			$order_a = isset( $a['order'] ) ? (int) $a['order'] : 0;
 			$order_b = isset( $b['order'] ) ? (int) $b['order'] : 0;

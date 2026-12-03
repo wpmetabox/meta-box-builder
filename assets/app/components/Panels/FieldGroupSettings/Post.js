@@ -42,6 +42,7 @@ const Post = () => {
 			updateField={ updateSetting }
 		/>
 		<Input
+			componentId="settings-order"
 			name="order"
 			type="number"
 			label={ __( 'Order', 'meta-box-builder' ) }
