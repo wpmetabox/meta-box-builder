@@ -1,5 +1,6 @@
 import { RawHTML, useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from "@wordpress/i18n";
+import useAllFields from '../hooks/useAllFields';
 import { useFetch } from "../hooks/useFetch";
 import { hasField } from '../list-functions';
 import useSettings from '../hooks/useSettings';
@@ -12,6 +13,7 @@ const Id = ( { field, componentId, updateField, ...rest } ) => {
 	const getPrefix = useSettings( state => state.getPrefix );
 	const prefix = getPrefix();
 	const { data: ids } = useFetch( { api: 'fields-ids', defaultValue: [] } );
+	const fieldIds = useAllFields().map( item => item._id ).join();
 	const [ existingFieldGroup, setExistingFieldGroup ] = useState( {} );
 	const [ duplicate, setDuplicate ] = useState( false );
 	const inputRef = useRef();
@@ -91,18 +93,14 @@ const Id = ( { field, componentId, updateField, ...rest } ) => {
 	const checkDuplicateId = value => {
 		const finalId = prefix + value;
 		const existing = ids[ finalId ];
-		if ( existing && existing._id !== field._id && countsAsDuplicate( existing ) ) {
-			setExistingFieldGroup( existing );
-			setDuplicate( true );
-			return;
-		}
+		const isDuplicate = existing && existing._id !== field._id && countsAsDuplicate( existing );
 
-		setExistingFieldGroup( {} );
-		setDuplicate( false );
+		setExistingFieldGroup( isDuplicate ? existing : {} );
+		setDuplicate( !!isDuplicate );
 	};
 
-	// Pasted fields keep their IDs. Show the warning before the user types.
-	useEffect( () => checkDuplicateId( field.id ), [ ids ] );
+	// Pasted fields keep their IDs. The saved list changes only on save, so re-check when a field is added or removed.
+	useEffect( () => checkDuplicateId( field.id ), [ ids, fieldIds ] );
 
 	// Only update the content if it's different from the current value
 	useEffect( () => {

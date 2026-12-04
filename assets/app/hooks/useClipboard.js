@@ -4,10 +4,8 @@ import { persist } from 'zustand/middleware';
 const useClipboard = create( persist( set => ( {
 	conditional_logic: null,
 	field: null,
-	moved: null,
 	copyConditionalLogic: value => set( { conditional_logic: value } ),
 	setField: value => set( { field: value } ),
-	setMoved: value => set( { moved: value } ),
 } ), { name: 'mbb-clipboard' } ) );
 
 // Pick up copies made in other browser tabs.

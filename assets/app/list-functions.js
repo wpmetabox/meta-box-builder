@@ -21,7 +21,6 @@ const createNewField = type => {
 	};
 };
 
-const getPostId = () => document.querySelector( '#post_ID' ).value;
 const getPrefix = () => useSettings.getState().getPrefix() || '';
 
 const remapConditionalLogic = ( conditionalLogic, remap ) => ( {
@@ -165,7 +164,7 @@ const createList = ( { id = '', fields = [] } ) => {
 			}
 		},
 		pasteField: () => {
-			const { field: clipboard, setField, setMoved } = useClipboard.getState();
+			const { field: clipboard, setField } = useClipboard.getState();
 			const newField = pastedField( clipboard.value, {
 				sourcePrefix: clipboard.prefix,
 				prefix: getPrefix(),
@@ -179,7 +178,6 @@ const createList = ( { id = '', fields = [] } ) => {
 
 			// Paste a cut field only one time.
 			if ( clipboard.mode === 'cut' ) {
-				setMoved( { postId: clipboard.postId, fieldId: clipboard.value._id, time: Date.now() } );
 				setField( null );
 			}
 		},
@@ -346,13 +344,19 @@ export const buildFieldsTree = () => {
 	return rootFields.map( buildField );
 };
 
-export const copyField = ( field, mode ) => useClipboard.getState().setField( {
-	mode,
-	postId: getPostId(),
-	prefix: getPrefix(),
-	fieldIds: [ ...lists.values() ].flatMap( list => list.getState().fields ).map( item => item.id ).filter( Boolean ),
-	value: buildField( field ),
-} );
+export const copyField = ( field, mode ) => {
+	useClipboard.getState().setField( {
+		mode,
+		prefix: getPrefix(),
+		fieldIds: [ ...lists.values() ].flatMap( list => list.getState().fields ).map( item => item.id ).filter( Boolean ),
+		value: buildField( field ),
+	} );
+
+	// Remove the field now so a paste cannot land inside it.
+	if ( mode === 'cut' ) {
+		findFieldList( field._id ).getState().removeField( field._id );
+	}
+};
 
 // Parse fields and put into the lists.
 // Recursively put groups' fields into other lists.
@@ -375,30 +379,6 @@ const findFieldList = fieldId => [ ...lists.values() ].find( list => list.getSta
 export const hasField = fieldId => !!findFieldList( fieldId );
 
 const setFieldActive = fieldId => useActiveField.getState().setFieldActive( fieldId );
-
-// Remove a cut field from its original field group after a paste in this tab or in another tab.
-const removeMovedField = moved => {
-	if ( !moved || moved.postId !== getPostId() ) {
-		return;
-	}
-	const list = findFieldList( moved.fieldId );
-	if ( !list ) {
-		return;
-	}
-	list.getState().removeField( moved.fieldId );
-	window.mbbShowNotification?.( __( 'The field has been moved. Save the field group to apply the change.', 'meta-box-builder' ) );
-};
-
-// Compare the time because a rehydration from another tab makes a new "moved" object with the same values.
-useClipboard.subscribe( ( { moved }, prev ) => {
-	if ( !moved || moved.time === prev.moved?.time ) {
-		return;
-	}
-	removeMovedField( moved );
-} );
-
-// The store hydrates before this file subscribes, so a paste made while this tab was closed is still pending.
-export const applyPendingMove = () => removeMovedField( useClipboard.getState().moved );
 
 export const isInGroup = fieldId => {
 	const list = findFieldList( fieldId );
