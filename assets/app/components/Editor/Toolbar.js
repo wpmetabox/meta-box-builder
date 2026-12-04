@@ -1,8 +1,8 @@
-import { DropdownMenu, Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import { DropdownMenu, MenuGroup, MenuItem, Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
-import getList from '../../list-functions';
+import { arrowDown, arrowUp, copy, copySmall, insertAfter, insertBefore, moreVertical, moveTo, trash } from "@wordpress/icons";
+import getList, { copyField } from '../../list-functions';
 import AddFieldContent from '../AddFieldContent';
 import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../ConditionalLogicMenuItems';
 
@@ -53,6 +53,15 @@ const Toolbar = ( {
 	const moveUp = () => moveFieldUp( field._id );
 	const moveDown = () => moveFieldDown( field._id );
 
+	const copyTo = ( mode, onClose ) => () => {
+		onClose();
+		copyField( field, mode );
+		window.mbbShowNotification( mode === 'cut'
+			? __( 'Cut. Paste it in another field group, then save this one. Saved data is kept, but this field group will no longer have the field.', 'meta-box-builder' )
+			: __( 'Copied.', 'meta-box-builder' )
+		);
+	};
+
 	return (
 		<>
 			<div className={ `mb-toolbar ${ show ? 'mb-toolbar--show' : '' }` }>
@@ -99,22 +108,31 @@ const Toolbar = ( {
 					<ToolbarGroup>
 						<ToolbarButton isDestructive size="small" icon={ trash } onClick={ remove } label={ __( 'Remove', 'meta-box-builder' ) } />
 					</ToolbarGroup>
-					{
-						canHaveConditionalLogic( field ) && (
-							<ToolbarGroup>
-								<DropdownMenu
-									icon={ moreVertical }
-									label={ __( 'Options', 'meta-box-builder' ) }
-									toggleProps={ { size: 'small' } }
-									popoverProps={ { variant: undefined } } // Use the default popover style, not the toolbar one.
-								>
-									{ ( { onClose } ) => (
+					<ToolbarGroup>
+						<DropdownMenu
+							icon={ moreVertical }
+							label={ __( 'Options', 'meta-box-builder' ) }
+							toggleProps={ { size: 'small' } }
+							popoverProps={ { variant: undefined } } // Use the default popover style, not the toolbar one.
+						>
+							{ ( { onClose } ) => (
+								<>
+									<MenuGroup>
+										<MenuItem icon={ copySmall } onClick={ copyTo( 'copy', onClose ) }>
+											{ __( 'Copy field', 'meta-box-builder' ) }
+										</MenuItem>
+										<MenuItem icon={ moveTo } onClick={ copyTo( 'cut', onClose ) }>
+											{ __( 'Cut field', 'meta-box-builder' ) }
+										</MenuItem>
+									</MenuGroup>
+									{
+										canHaveConditionalLogic( field ) &&
 										<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
-									) }
-								</DropdownMenu>
-							</ToolbarGroup>
-						)
-					}
+									}
+								</>
+							) }
+						</DropdownMenu>
+					</ToolbarGroup>
 				</T>
 			</div>
 			{
