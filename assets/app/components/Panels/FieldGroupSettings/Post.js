@@ -33,11 +33,7 @@ const Post = () => {
 		<ToggleGroup
 			name="priority"
 			label={ __( 'Priority', 'meta-box-builder' ) }
-			options={ {
-				high: __( 'High', 'meta-box-builder' ),
-				default: __( 'Default', 'meta-box-builder' ),
-				low: __( 'Low', 'meta-box-builder' ),
-			} }
+			options={ { high: __( 'High', 'meta-box-builder' ), low: __( 'Low', 'meta-box-builder' ) } }
 			defaultValue={ getSetting( 'priority', 'high' ) }
 			updateField={ updateSetting }
 		/>
@@ -46,7 +42,7 @@ const Post = () => {
 			name="order"
 			type="number"
 			label={ __( 'Order', 'meta-box-builder' ) }
-			tooltip={ __( 'Order within the same priority. Lower number appears first. User drag-and-drop order on the edit screen takes precedence.', 'meta-box-builder' ) }
+			tooltip={ __( 'Lower numbers appear first among field groups with the same priority. If a user has reordered boxes on the edit screen, their own order is used instead.', 'meta-box-builder' ) }
 			defaultValue={ getSetting( 'order', 0 ) }
 			updateField={ updateSetting }
 		/>

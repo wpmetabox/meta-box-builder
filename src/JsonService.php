@@ -33,6 +33,12 @@ class JsonService {
 	 * @var array<string, array>
 	 */
 	private static $json_items = [];
+
+	/**
+	 * Writable Local JSON folders for the request.
+	 *
+	 * @var string[]
+	 */
 	private static array $paths = [];
 
 	private const DIFF_JSON_FLAGS    = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
@@ -114,6 +120,18 @@ class JsonService {
 		}
 
 		return self::$registration[ $post_type ] ?? [];
+	}
+
+	/**
+	 * Drop request caches after files change so later reads see fresh data.
+	 */
+	public static function clear_cache(): void {
+		self::$unparsed     = null;
+		self::$signature    = null;
+		self::$registration = null;
+		self::$json_items   = [];
+		self::$paths        = [];
+		delete_option( self::REGISTRATION_CACHE );
 	}
 
 	private static function ensure_unparsed_cache(): void {
@@ -409,18 +427,6 @@ class JsonService {
 		self::$paths = array_filter( $paths, 'is_writable' );
 
 		return self::$paths;
-	}
-
-	/**
-	 * Drop request caches after files change so later reads see fresh data.
-	 */
-	public static function clear_cache(): void {
-		self::$unparsed     = null;
-		self::$signature    = null;
-		self::$registration = null;
-		self::$json_items   = [];
-		self::$paths        = [];
-		delete_option( self::REGISTRATION_CACHE );
 	}
 
 	public static function get_future_path( string $id, string $post_type = 'meta-box' ): string {
