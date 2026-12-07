@@ -60,7 +60,7 @@ class Fields extends Base {
 				'category'    => 'advanced',
 				'controls'    => array_merge(
 					[ 'clone_settings' ],
-					array_merge( $general_tab, [ 'options', 'std' ] ),
+					array_merge( $general_tab, [ 'options', 'std_checkbox_list' ] ),
 					[ 'label_description', 'desc' ],
 					$validation_tab,
 					$advanced_tab
