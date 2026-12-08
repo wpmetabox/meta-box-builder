@@ -30,24 +30,50 @@ const remapConditionalLogic = ( conditionalLogic, remap ) => ( {
 	) ),
 } );
 
-// Use new internal IDs to prevent clashes with existing lists. Keep the field ID to keep the saved data.
-const pastedField = ( { fields: subFields, ...field }, remap ) => {
-	const newField = { ...field, _id: `${ field.type }_${ uniqid() }` };
+// Copy and duplicate get a new id. A cut keeps its id so saved data stays linked.
+const cloneField = ( source, remap, keepId ) => {
+	const { fields: subFields, ...field } = structuredClone( source );
+	const id = `${ field.type }_${ uniqid() }`;
+	const newField = { ...field, _id: id, id: keepId ? field.id : id };
 
-	if ( field.conditional_logic?.when ) {
+	if ( remap && field.conditional_logic?.when ) {
 		newField.conditional_logic = remapConditionalLogic( field.conditional_logic, remap );
+	}
+	if ( field.columns && field.columns != 12 ) {
+		useColumns.getState().addFieldId( id );
 	}
 	if ( field.type === 'group' ) {
 		createList( {
-			id: newField._id,
-			fields: ensureArray( subFields ).map( subField => pastedField( subField, remap ) ),
+			id,
+			fields: ensureArray( subFields ).map( subField => cloneField( subField, remap, keepId ) ),
 		} );
-	}
-	if ( field.columns && field.columns != 12 ) {
-		useColumns.getState().addFieldId( newField._id );
 	}
 
 	return newField;
+};
+
+const pasteInto = insert => {
+	const { field: clipboard, setField } = useClipboard.getState();
+	if ( !clipboard ) {
+		return;
+	}
+
+	const keepId = clipboard.mode === 'cut';
+	const field = cloneField( clipboard.value, {
+		sourcePrefix: clipboard.prefix,
+		prefix: getPrefix(),
+		fieldIds: clipboard.fieldIds,
+	}, keepId );
+
+	// A cut can be pasted once.
+	if ( keepId ) {
+		setField( null );
+	}
+
+	insert( field );
+	setFieldActive( field._id );
+	useNavPanel.getState().setNavPanel( 'field-settings' );
+	window.mbbShowNotification( __( 'Pasted.', 'meta-box-builder' ) );
 };
 
 const lists = new Map();
@@ -98,89 +124,31 @@ const createList = ( { id = '', fields = [] } ) => {
 		prependField: ( fieldType ) => get().addFieldAt( fieldType, 0 ),
 		addFieldBefore: ( fieldId, fieldType ) => get().addFieldAt( fieldType, get().fields.findIndex( f => f._id === fieldId ) ),
 		addFieldAfter: ( fieldId, fieldType ) => get().addFieldAt( fieldType, get().fields.findIndex( f => f._id === fieldId ) + 1 ),
-		duplicateField: ( fieldId ) => {
-			const { fields } = get();
-
-			// Find the field to duplicate
-			const originalField = fields.find( f => f._id === fieldId );
-			if ( !originalField ) {
+		insertFieldAt: ( field, position ) => set( state => ( {
+			fields: [
+				...state.fields.slice( 0, position ),
+				field,
+				...state.fields.slice( position ),
+			],
+		} ) ),
+		duplicateField: fieldId => {
+			const index = get().fields.findIndex( f => f._id === fieldId );
+			if ( index < 0 ) {
 				return;
 			}
 
-			// Deep clone the field to avoid reference issues
-			const newField = structuredClone( originalField );
-			const newId = `${ newField.type }_${ uniqid() }`;
-
-			// Temporary keys used in the builder.
-			delete newField._id_changed;
-
-			// Temporary keys used by SortableJS.
-			delete newField.chosen;
-			delete newField.selected;
-
-			// For getting list of fields if that's a group.
-			newField._original_id = originalField._id;
-
-			newField.id = newId;
-			newField._id = newId;
+			const newField = cloneField( buildField( get().fields[ index ] ) );
 			newField.name += __( ' (Copy)', 'meta-box-builder' );
-
-			set( state => {
-				// Find the index of the field
-				const index = state.fields.findIndex( f => f._id === fieldId );
-				let newFields = [ ...state.fields ];
-				newFields.splice( index + 1, 0, newField );
-
-				return { fields: newFields };
-			} );
-
-			const createNewList = group => createList( {
-				id: group._id,
-				fields: updateSubFieldIds( group ),
-			} );
-
-			const updateSubFieldIds = group => lists.get( group._original_id ).getState().fields.map( subField => {
-				const newSubField = structuredClone( subField );
-
-				// For getting list of fields if that's a group.
-				newSubField._original_id = subField._id;
-
-				// Change id
-				const newId = `${ newSubField.type }_${ uniqid() }`;
-				newSubField.id = newId;
-				newSubField._id = newId;
-
-				// Recurring update subfield IDs and create lists.
-				if ( subField.type === 'group' ) {
-					createNewList( newSubField );
-				};
-
-				return newSubField;
-			} );
-
-			// Create a new list for group fields.
-			if ( newField.type === 'group' ) {
-				createNewList( newField );
-			}
+			get().insertFieldAt( newField, index + 1 );
 		},
-		pasteField: () => {
-			const { field: clipboard, setField } = useClipboard.getState();
-			const newField = pastedField( clipboard.value, {
-				sourcePrefix: clipboard.prefix,
-				prefix: getPrefix(),
-				fieldIds: clipboard.fieldIds,
-			} );
-
-			set( state => ( { fields: [ ...state.fields, newField ] } ) );
-			setFieldActive( newField._id );
-			useNavPanel.getState().setNavPanel( 'field-settings' );
-			window.mbbShowNotification( __( 'Pasted.', 'meta-box-builder' ) );
-
-			// Paste a cut field only one time.
-			if ( clipboard.mode === 'cut' ) {
-				setField( null );
+		pasteFieldAt: ( fieldId, offset ) => {
+			const index = get().fields.findIndex( f => f._id === fieldId );
+			if ( index < 0 ) {
+				return;
 			}
+			pasteInto( field => get().insertFieldAt( field, index + offset ) );
 		},
+		pasteField: () => pasteInto( field => get().insertFieldAt( field, get().fields.length ) ),
 		removeField: ( fieldId ) => {
 			const { navPanel, setNavPanel } = useNavPanel.getState();
 			const { removeFieldId } = useColumns.getState();
@@ -375,8 +343,6 @@ const parseLists = ( obj, listId ) => {
 parseLists( MbbApp, 'root' );
 
 const findFieldList = fieldId => [ ...lists.values() ].find( list => list.getState().fields.some( field => field._id === fieldId ) );
-
-export const hasField = fieldId => !!findFieldList( fieldId );
 
 const setFieldActive = fieldId => useActiveField.getState().setFieldActive( fieldId );
 

@@ -1,10 +1,19 @@
 import { DropdownMenu, MenuGroup, MenuItem, Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { arrowDown, arrowUp, copy, copySmall, insertAfter, insertBefore, moreVertical, moveTo, trash } from "@wordpress/icons";
+import { arrowDown, arrowUp, copy, copySmall, group, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
+import { Path, SVG } from '@wordpress/primitives';
+import useClipboard from '../../hooks/useClipboard';
 import getList, { copyField } from '../../list-functions';
 import AddFieldContent from '../AddFieldContent';
 import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../ConditionalLogicMenuItems';
+
+const cut = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path d="M8.2 14.2a2.6 2.6 0 1 0 .1 5.2 2.6 2.6 0 0 0-.1-5.2Zm7.6 0a2.6 2.6 0 1 0 .1 5.2 2.6 2.6 0 0 0-.1-5.2Z" />
+		<Path d="m9.3 15.3 8.4-9.7 1.4 1.2-8.4 9.7a3.7 3.7 0 0 0-1.4-1.2Zm5.5.2L6.8 5.6 5.4 6.8l8 9.9a3.7 3.7 0 0 0 1.4-1.2Z" />
+	</SVG>
+);
 
 const Toolbar = ( {
 	show,
@@ -12,11 +21,13 @@ const Toolbar = ( {
 	addFieldBefore,
 	addFieldAfter,
 	duplicateField,
+	pasteFieldAt,
 	removeField,
 	moveFieldUp,
 	moveFieldDown,
 	updateField,
 } ) => {
+	const canPaste = useClipboard( state => !!state.field );
 	const [ action, setAction ] = useState( () => () => {} );
 	const [ isOpen, setOpen ] = useState( false );
 	const openModal = () => setOpen( true );
@@ -60,6 +71,15 @@ const Toolbar = ( {
 			? __( 'Cut. Paste it in another field group, then save this one. Saved data is kept, but this field group will no longer have the field.', 'meta-box-builder' )
 			: __( 'Copied.', 'meta-box-builder' )
 		);
+	};
+
+	const pasteAt = ( place, onClose ) => () => {
+		onClose();
+		if ( place === 'into' ) {
+			getList( field._id ).getState().pasteField();
+			return;
+		}
+		pasteFieldAt( field._id, place === 'before' ? 0 : 1 );
 	};
 
 	return (
@@ -121,10 +141,27 @@ const Toolbar = ( {
 										<MenuItem icon={ copySmall } onClick={ copyTo( 'copy', onClose ) }>
 											{ __( 'Copy field', 'meta-box-builder' ) }
 										</MenuItem>
-										<MenuItem icon={ moveTo } onClick={ copyTo( 'cut', onClose ) }>
+										<MenuItem icon={ cut } onClick={ copyTo( 'cut', onClose ) }>
 											{ __( 'Cut field', 'meta-box-builder' ) }
 										</MenuItem>
 									</MenuGroup>
+									{
+										canPaste &&
+										<MenuGroup>
+											<MenuItem icon={ insertBefore } onClick={ pasteAt( 'before', onClose ) }>
+												{ __( 'Paste field before', 'meta-box-builder' ) }
+											</MenuItem>
+											<MenuItem icon={ insertAfter } onClick={ pasteAt( 'after', onClose ) }>
+												{ __( 'Paste field after', 'meta-box-builder' ) }
+											</MenuItem>
+											{
+												field.type === 'group' &&
+												<MenuItem icon={ group } onClick={ pasteAt( 'into', onClose ) }>
+													{ __( 'Paste as sub-field', 'meta-box-builder' ) }
+												</MenuItem>
+											}
+										</MenuGroup>
+									}
 									{
 										canHaveConditionalLogic( field ) &&
 										<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
