@@ -668,6 +668,9 @@ class Fields extends Base {
 
 		$field = RWMB_Field::call( 'normalize', $field );
 
+		// The preview shows a single input, and html() expects a single value, not the array of clones.
+		$field['clone'] = false;
+
 		$meta = RWMB_Field::call( $field, 'meta', 0, false );
 		$html = RWMB_Field::call( $field, 'html', $meta );
 

@@ -1,3 +1,7 @@
+### Unreleased
+
+- Fix PHP errors in the field preview request for cloneable textarea, wysiwyg, oEmbed and file input fields
+
 ### 5.8.0 - 2026-12-08
 
 **Highlights:**
