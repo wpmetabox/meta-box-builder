@@ -259,27 +259,13 @@ const getList = id => {
 	console.error( `%cList with id "${ id }" not found.`, 'color:red' );
 };
 
-// Process a field to include sub-fields for groups.
-const buildField = field => {
-	// Deep clone the field to avoid reference issues
-	const processedField = { ...field };
-
-	// Temporary keys used in the builder.
-	delete processedField._new;
-	delete processedField._id_changed;
-	delete processedField._original_id;
-
-	// Temporary keys used by SortableJS.
-	delete processedField.chosen;
-	delete processedField.selected;
-
-	// If it's a group field, get its sub-fields
-	if ( field.type === 'group' && lists.has( field._id ) ) {
-		processedField.fields = lists.get( field._id ).getState().fields.map( buildField );
-	}
-
-	return processedField;
-};
+// Get the field to save: without temporary keys, and with sub-fields for groups.
+// _new, _id_changed and _original_id are used in the builder. chosen and selected are used by SortableJS.
+const buildField = ( { _new, _id_changed, _original_id, chosen, selected, ...field } ) => (
+	field.type === 'group' && lists.has( field._id )
+		? { ...field, fields: lists.get( field._id ).getState().fields.map( buildField ) }
+		: field
+);
 
 export const duplicateOf = field => {
 	const newField = cloneField( buildField( field ) );
@@ -287,15 +273,7 @@ export const duplicateOf = field => {
 	return newField;
 };
 
-export const buildFieldsTree = () => {
-	// Get all root fields first
-	const rootFields = lists.has( 'root' )
-		? [ ...lists.get( 'root' ).getState().fields ]
-		: [];
-
-	// Process all root fields
-	return rootFields.map( buildField );
-};
+export const buildFieldsTree = () => ( lists.get( 'root' )?.getState().fields || [] ).map( buildField );
 
 export const copyField = ( field, mode ) => {
 	useClipboard.getState().setField( {
