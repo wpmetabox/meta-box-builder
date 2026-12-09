@@ -10,8 +10,12 @@ import useSettings from './hooks/useSettings';
 
 const areFieldsEqual = ( a, b ) => a.length === b.length && a.every( ( field, index ) => field._id === b[ index ]._id );
 
-const createNewField = type => {
+export const createNewField = type => {
 	const id = `${ type }_${ uniqid() }`;
+	if ( type === 'group' ) {
+		createList( { id, fields: [] } );
+	}
+
 	return {
 		_id: id,
 		_new: true,
@@ -30,6 +34,22 @@ const remapConditionalLogic = ( conditionalLogic, remap ) => ( {
 	) ),
 } );
 
+// A rule name is the field id, with the group prefix when the group has one.
+const clonedRuleName = ( name, newIds, remap ) => {
+	if ( newIds[ name ] ) {
+		return newIds[ name ];
+	}
+
+	for ( const prefix of [ getPrefix(), remap?.prefix, remap?.sourcePrefix ] ) {
+		const id = prefix && name?.startsWith( prefix ) && newIds[ name.slice( prefix.length ) ];
+		if ( id ) {
+			return `${ prefix }${ id }`;
+		}
+	}
+
+	return name;
+};
+
 // Copy and duplicate get a new id. A cut keeps its id so saved data stays linked.
 const cloneField = ( source, remap, keepId ) => {
 	const { fields: subFields, ...field } = structuredClone( source );
@@ -43,16 +63,24 @@ const cloneField = ( source, remap, keepId ) => {
 		useColumns.getState().addFieldId( id );
 	}
 	if ( field.type === 'group' ) {
-		createList( {
-			id,
-			fields: ensureArray( subFields ).map( subField => cloneField( subField, remap, keepId ) ),
-		} );
+		const fields = ensureArray( subFields );
+		const clones = fields.map( subField => cloneField( subField, remap, keepId ) );
+		// Sub-field rules still name the original ids. A cut keeps those ids.
+		if ( !keepId ) {
+			const newIds = Object.fromEntries( clones.map( ( clone, index ) => [ fields[ index ].id, clone.id ] ) );
+			for ( const clone of clones ) {
+				for ( const rule of Object.values( maybeArrayToObject( clone.conditional_logic?.when, 'id' ) ) ) {
+					rule.name = clonedRuleName( rule.name, newIds, remap );
+				}
+			}
+		}
+		createList( { id, fields: clones } );
 	}
 
 	return newField;
 };
 
-const pasteInto = insert => {
+export const takeFromClipboard = () => {
 	const { field: clipboard, setField } = useClipboard.getState();
 	if ( !clipboard ) {
 		return;
@@ -70,10 +98,8 @@ const pasteInto = insert => {
 		setField( null );
 	}
 
-	insert( field );
-	setFieldActive( field._id );
-	useNavPanel.getState().setNavPanel( 'field-settings' );
 	window.mbbShowNotification( __( 'Pasted.', 'meta-box-builder' ) );
+	return field;
 };
 
 const lists = new Map();
@@ -87,68 +113,21 @@ const createList = ( { id = '', fields = [] } ) => {
 		id,
 		fields,
 
-		addFieldAt: ( fieldType, position ) => {
-			const { fields } = get();
-			const { setNavPanel } = useNavPanel.getState();
-
-			if ( position < 0 || position > fields.length ) {
+		insertField: ( field, position = get().fields.length ) => {
+			if ( position < 0 || position > get().fields.length ) {
 				console.error( `%cInvalid position: ${ position }.`, 'color:red' );
 				return;
 			}
-
-			const newField = createNewField( fieldType );
-
-			set( state => {
-				// Add field to the list
-				const newFields = [
-					...state.fields.slice( 0, position ),
-					newField,
-					...state.fields.slice( position )
-				];
-
-				return { fields: newFields };
-			} );
-
-			// Create a new list for group fields.
-			if ( fieldType === 'group' ) {
-				createList( {
-					id: newField._id,
-					fields: [],
-				} );
-			}
-
-			setFieldActive( newField._id );
-			setNavPanel( 'field-settings' );
-		},
-		addField: ( fieldType ) => get().addFieldAt( fieldType, get().fields.length ),
-		prependField: ( fieldType ) => get().addFieldAt( fieldType, 0 ),
-		addFieldBefore: ( fieldId, fieldType ) => get().addFieldAt( fieldType, get().fields.findIndex( f => f._id === fieldId ) ),
-		addFieldAfter: ( fieldId, fieldType ) => get().addFieldAt( fieldType, get().fields.findIndex( f => f._id === fieldId ) + 1 ),
-		insertFieldAt: ( field, position ) => set( state => ( {
-			fields: [
-				...state.fields.slice( 0, position ),
-				field,
-				...state.fields.slice( position ),
-			],
-		} ) ),
-		duplicateField: fieldId => {
-			const index = get().fields.findIndex( f => f._id === fieldId );
-			if ( index < 0 ) {
+			// An empty clipboard returns no field.
+			if ( !field ) {
 				return;
 			}
 
-			const newField = cloneField( buildField( get().fields[ index ] ) );
-			newField.name += __( ' (Copy)', 'meta-box-builder' );
-			get().insertFieldAt( newField, index + 1 );
+			set( state => ( { fields: state.fields.toSpliced( position, 0, field ) } ) );
+			setFieldActive( field._id );
+			useNavPanel.getState().setNavPanel( 'field-settings' );
 		},
-		pasteFieldAt: ( fieldId, offset ) => {
-			const index = get().fields.findIndex( f => f._id === fieldId );
-			if ( index < 0 ) {
-				return;
-			}
-			pasteInto( field => get().insertFieldAt( field, index + offset ) );
-		},
-		pasteField: () => pasteInto( field => get().insertFieldAt( field, get().fields.length ) ),
+		indexOf: fieldId => get().fields.findIndex( f => f._id === fieldId ),
 		removeField: ( fieldId ) => {
 			const { navPanel, setNavPanel } = useNavPanel.getState();
 			const { removeFieldId } = useColumns.getState();
@@ -300,6 +279,12 @@ const buildField = field => {
 	}
 
 	return processedField;
+};
+
+export const duplicateOf = field => {
+	const newField = cloneField( buildField( field ) );
+	newField.name += __( ' (Copy)', 'meta-box-builder' );
+	return newField;
 };
 
 export const buildFieldsTree = () => {

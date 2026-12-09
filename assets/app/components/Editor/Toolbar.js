@@ -4,7 +4,7 @@ import { __ } from "@wordpress/i18n";
 import { arrowDown, arrowUp, copy, copySmall, group, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
 import { Path, SVG } from '@wordpress/primitives';
 import useClipboard from '../../hooks/useClipboard';
-import getList, { copyField } from '../../list-functions';
+import getList, { copyField, createNewField, duplicateOf, takeFromClipboard } from '../../list-functions';
 import AddFieldContent from '../AddFieldContent';
 import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../ConditionalLogicMenuItems';
 
@@ -18,10 +18,8 @@ const cut = (
 const Toolbar = ( {
 	show,
 	field,
-	addFieldBefore,
-	addFieldAfter,
-	duplicateField,
-	pasteFieldAt,
+	insertField,
+	indexOf,
 	removeField,
 	moveFieldUp,
 	moveFieldDown,
@@ -33,15 +31,17 @@ const Toolbar = ( {
 	const openModal = () => setOpen( true );
 	const closeModal = () => setOpen( false );
 
+	const index = () => indexOf( field._id );
+	const subList = () => getList( field._id ).getState();
+
 	const actionMap = {
-		addBefore: fieldType => addFieldBefore( field._id, fieldType ),
-		addAfter: fieldType => addFieldAfter( field._id, fieldType ),
+		addBefore: type => insertField( createNewField( type ), index() ),
+		addAfter: type => insertField( createNewField( type ), index() + 1 ),
 	};
 
 	if ( field.type === 'group' ) {
-		const { prependField, addField } = getList( field._id ).getState();
-		actionMap.addSubFieldBefore = fieldType => prependField( fieldType );
-		actionMap.addSubFieldAfter = fieldType => addField( fieldType );
+		actionMap.addSubFieldBefore = type => subList().insertField( createNewField( type ), 0 );
+		actionMap.addSubFieldAfter = type => subList().insertField( createNewField( type ) );
 	}
 
 	const actionCallback = name => () => {
@@ -60,27 +60,22 @@ const Toolbar = ( {
 		}
 	};
 
-	const duplicate = () => duplicateField( field._id );
+	const duplicate = () => insertField( duplicateOf( field ), index() + 1 );
 	const moveUp = () => moveFieldUp( field._id );
 	const moveDown = () => moveFieldDown( field._id );
 
-	const copyTo = ( mode, onClose ) => () => {
+	const run = ( callback, onClose ) => () => {
 		onClose();
+		callback();
+	};
+
+	const copyTo = ( mode, onClose ) => run( () => {
 		copyField( field, mode );
 		window.mbbShowNotification( mode === 'cut'
 			? __( 'Cut. Paste it in another field group, then save this one. Saved data is kept, but this field group will no longer have the field.', 'meta-box-builder' )
 			: __( 'Copied.', 'meta-box-builder' )
 		);
-	};
-
-	const pasteAt = ( place, onClose ) => () => {
-		onClose();
-		if ( place === 'into' ) {
-			getList( field._id ).getState().pasteField();
-			return;
-		}
-		pasteFieldAt( field._id, place === 'before' ? 0 : 1 );
-	};
+	}, onClose );
 
 	return (
 		<>
@@ -148,15 +143,15 @@ const Toolbar = ( {
 									{
 										canPaste &&
 										<MenuGroup>
-											<MenuItem icon={ insertBefore } onClick={ pasteAt( 'before', onClose ) }>
+											<MenuItem icon={ insertBefore } onClick={ run( () => insertField( takeFromClipboard(), index() ), onClose ) }>
 												{ __( 'Paste field before', 'meta-box-builder' ) }
 											</MenuItem>
-											<MenuItem icon={ insertAfter } onClick={ pasteAt( 'after', onClose ) }>
+											<MenuItem icon={ insertAfter } onClick={ run( () => insertField( takeFromClipboard(), index() + 1 ), onClose ) }>
 												{ __( 'Paste field after', 'meta-box-builder' ) }
 											</MenuItem>
 											{
 												field.type === 'group' &&
-												<MenuItem icon={ group } onClick={ pasteAt( 'into', onClose ) }>
+												<MenuItem icon={ group } onClick={ run( () => subList().insertField( takeFromClipboard() ), onClose ) }>
 													{ __( 'Paste as sub-field', 'meta-box-builder' ) }
 												</MenuItem>
 											}

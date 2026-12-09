@@ -2,25 +2,27 @@ import { DropdownMenu, MenuGroup, MenuItem, Modal } from '@wordpress/components'
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
-import getList from '../../../list-functions';
+import getList, { createNewField, duplicateOf } from '../../../list-functions';
 import AddFieldContent from '../../AddFieldContent';
 import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../../ConditionalLogicMenuItems';
 
-const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, removeField, moveFieldUp, moveFieldDown, updateField } ) => {
+const Actions = ( { field, insertField, indexOf, removeField, moveFieldUp, moveFieldDown, updateField } ) => {
 	const [ action, setAction ] = useState( () => () => {} );
 	const [ isOpen, setOpen ] = useState( false );
 	const openModal = () => setOpen( true );
 	const closeModal = () => setOpen( false );
 
+	const index = () => indexOf( field._id );
+	const subList = () => getList( field._id ).getState();
+
 	const actionMap = {
-		addBefore: fieldType => addFieldBefore( field._id, fieldType ),
-		addAfter: fieldType => addFieldAfter( field._id, fieldType ),
+		addBefore: type => insertField( createNewField( type ), index() ),
+		addAfter: type => insertField( createNewField( type ), index() + 1 ),
 	};
 
 	if ( field.type === 'group' ) {
-		const { prependField, addField } = getList( field._id ).getState();
-		actionMap.addSubFieldBefore = fieldType => prependField( fieldType );
-		actionMap.addSubFieldAfter = fieldType => addField( fieldType );
+		actionMap.addSubFieldBefore = type => subList().insertField( createNewField( type ), 0 );
+		actionMap.addSubFieldAfter = type => subList().insertField( createNewField( type ) );
 	}
 
 	const actionCallback = ( closeMenu, name ) => () => {
@@ -31,7 +33,7 @@ const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, remove
 
 	const duplicate = closeMenu => () => {
 		closeMenu();
-		duplicateField( field._id );
+		insertField( duplicateOf( field ), index() + 1 );
 	};
 
 	const remove = closeMenu => () => {
