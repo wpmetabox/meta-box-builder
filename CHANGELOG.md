@@ -1,3 +1,14 @@
+### 5.8.0 - 2026-12-08
+
+**Highlights:**
+
+Add the **Order** setting for field groups and settings pages to set which field group shows first when they have the same priority. Add **Copy conditional logic** and **Paste conditional logic** to the field options menu to reuse rules in other fields, also across field groups. For more details, please see the documentation for [field group settings](https://docs.metabox.io/extensions/meta-box-builder/#field-group-settings) and [copying conditional logic](https://docs.metabox.io/extensions/meta-box-builder/#copying-conditional-logic).
+
+**Other changes:**
+
+- Add the `default` option to the Priority setting
+- Improve performance: cache field groups, Local JSON items and custom models
+
 ### 5.7.0 - 2026-11-28
 
 **Highlights:**

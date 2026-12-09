@@ -3,6 +3,7 @@ import Select from "../../../controls/Select";
 import Toggle from "../../../controls/Toggle";
 import ToggleGroup from "../../../controls/ToggleGroup";
 import useSettings from "../../../hooks/useSettings";
+import Input from "../../../controls/Input";
 
 const Post = () => {
 	const { getPostTypes, getSetting, updateSetting } = useSettings();
@@ -34,6 +35,15 @@ const Post = () => {
 			label={ __( 'Priority', 'meta-box-builder' ) }
 			options={ { high: __( 'High', 'meta-box-builder' ), low: __( 'Low', 'meta-box-builder' ) } }
 			defaultValue={ getSetting( 'priority', 'high' ) }
+			updateField={ updateSetting }
+		/>
+		<Input
+			componentId="settings-order"
+			name="order"
+			type="number"
+			label={ __( 'Order', 'meta-box-builder' ) }
+			tooltip={ __( 'Lower numbers appear first among field groups with the same priority. If a user has reordered boxes on the edit screen, their own order is used instead.', 'meta-box-builder' ) }
+			defaultValue={ getSetting( 'order', 0 ) }
 			updateField={ updateSetting }
 		/>
 		<ToggleGroup

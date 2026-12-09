@@ -20,6 +20,9 @@ class Register {
 	public function register_meta_box( $meta_boxes ): array {
 		$mbs = LocalJson::is_enabled() ? $this->get_json_meta_boxes() : $this->get_database_meta_boxes();
 
+		// Collect meta boxes first so we can sort them.
+		$collected = [];
+
 		foreach ( $mbs as $meta_box ) {
 			if ( empty( $meta_box['meta_box'] ) ) {
 				continue;
@@ -49,8 +52,12 @@ class Register {
 				$meta_box['meta_box'] = apply_filters( 'mbb_meta_box', $meta_box['meta_box'], $post_object );
 			}
 
-			$meta_boxes[] = $meta_box['meta_box'];
+			$collected[] = $meta_box['meta_box'];
 		}
+
+		// Sort by order (ascending), default 0 if missing.
+		array_multisort( array_map( fn( $mb ) => (int) ( $mb['order'] ?? 0 ), $collected ), array_keys( $collected ), $collected );
+		$meta_boxes = array_merge( $meta_boxes, $collected );
 
 		if ( ! empty( $this->meta_box_post_ids ) && is_admin() ) {
 			add_action( 'rwmb_enqueue_scripts', [ $this, 'enqueue_assets' ] );
