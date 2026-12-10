@@ -266,7 +266,7 @@ const getList = id => {
 
 // Get the field to save: without temporary keys, and with sub-fields for groups.
 // _new, _no_data, _id_changed and _original_id are used in the builder. chosen and selected are used by SortableJS.
-const buildField = ( { _new, _no_data, _id_changed, _original_id, chosen, selected, ...field } ) => (
+const buildField = ( { _new, _no_data, _id_changed, _id_edited, _original_id, chosen, selected, ...field } ) => (
 	field.type === 'group' && lists.has( field._id )
 		? { ...field, fields: lists.get( field._id ).getState().fields.map( buildField ) }
 		: field
@@ -275,7 +275,7 @@ const buildField = ( { _new, _no_data, _id_changed, _original_id, chosen, select
 // Clipboard keeps "no saved data" (also for sub-fields) so a cut of an unsaved field does not warn after paste.
 const toClipboardField = field => {
 	const built = buildField( field );
-	const unsaved = ( field._new || field._no_data ) && ! field._id_changed;
+	const unsaved = ( field._new || field._no_data ) && ! field._id_edited;
 	const result = unsaved ? { ...built, _no_data: true } : built;
 
 	return field.type === 'group' && lists.has( field._id )

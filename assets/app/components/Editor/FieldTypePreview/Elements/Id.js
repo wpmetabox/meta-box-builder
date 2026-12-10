@@ -93,6 +93,7 @@ const Id = ( { field, updateField } ) => {
 
 		updateField( 'id', filteredContent );
 		updateField( '_id_changed', true );
+		updateField( '_id_edited', true );
 	};
 
 	// Only update the content if it's different from the current value

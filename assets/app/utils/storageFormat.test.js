@@ -15,7 +15,7 @@ describe( 'getStorageFormat', () => {
 
 	it( 'treats field_type checkbox_list as array', () => {
 		expect( getStorageFormat( { type: 'post', field_type: 'checkbox_list' } ) ).toBe( 'array' );
-		expect( getStorageFormat( { type: 'taxonomy_advanced', field_type: 'select_tree' } ) ).toBe( 'array' );
+		expect( getStorageFormat( { type: 'post', field_type: 'select_tree' } ) ).toBe( 'array' );
 	} );
 
 	it( 'treats select multiple as array', () => {
@@ -93,11 +93,6 @@ describe( 'isStorageFormatDifferent', () => {
 		expect( isStorageFormatDifferent( { type: 'select', multiple: true, save_field: false }, 'text' ) ).toBe( false );
 	} );
 
-	it( 'taxonomy_advanced multiple is a string, not an array', () => {
-		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', multiple: true }, 'text' ) ).toBe( false );
-		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', field_type: 'checkbox_list' }, 'text' ) ).toBe( true );
-	} );
-
 	it( 'warns between different composite types', () => {
 		expect( isStorageFormatDifferent( { type: 'link' }, 'background' ) ).toBe( true );
 		expect( isStorageFormatDifferent( { type: 'key_value' }, 'group' ) ).toBe( true );
@@ -117,8 +112,21 @@ describe( 'isStorageFormatDifferent', () => {
 	} );
 
 	it( 'does not trust _new/_no_data after the id was edited', () => {
-		expect( isStorageFormatDifferent( { type: 'image', _no_data: true, _id_changed: true }, 'text' ) ).toBe( true );
-		expect( isStorageFormatDifferent( { type: 'image', _new: true, _id_changed: true }, 'text' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'image', _no_data: true, _id_edited: true }, 'text' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'image', _new: true, _id_edited: true }, 'text' ) ).toBe( true );
 		expect( isStorageFormatDifferent( { type: 'image', _no_data: true }, 'text' ) ).toBe( false );
+		// _id_changed only stops auto-generating the id (set on name blur), so it must not matter.
+		expect( isStorageFormatDifferent( { type: 'image', _no_data: true, _id_changed: true }, 'text' ) ).toBe( false );
+	} );
+
+	it( 'taxonomy_advanced is always a comma-separated string', () => {
+		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', multiple: true }, 'text' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', field_type: 'checkbox_list' }, 'text' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', field_type: 'checkbox_list' }, 'checkbox_list' ) ).toBe( true );
+	} );
+
+	it( 'treats sidebar with multiple as array', () => {
+		expect( isStorageFormatDifferent( { type: 'sidebar', multiple: true, field_type: 'select' }, 'text' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'sidebar', field_type: 'select' }, 'text' ) ).toBe( false );
 	} );
 } );

@@ -19,10 +19,10 @@ const TYPE_FORMATS = {
 };
 
 /** Types with `multiple` that store an array. taxonomy_advanced is excluded: it stores a comma-separated string. */
-const MULTIPLE_TYPES = [ 'button_group', 'image_select', 'model', 'post', 'select', 'select_advanced', 'user' ];
+const MULTIPLE_TYPES = [ 'button_group', 'image_select', 'model', 'post', 'select', 'select_advanced', 'sidebar', 'user' ];
 
 /** Types with the `field_type` setting. */
-const FIELD_TYPE_TYPES = [ 'model', 'post', 'sidebar', 'taxonomy_advanced', 'user' ];
+const FIELD_TYPE_TYPES = [ 'model', 'post', 'sidebar', 'user' ];
 
 export const getStorageFormat = ( field = {} ) => {
 	const type = field.type || '';
@@ -42,7 +42,7 @@ export const getStorageFormat = ( field = {} ) => {
 
 /** Field has no saved meta value. */
 const hasNoSavedValue = field => (
-	( ( field._new || field._no_data ) && ! field._id_changed )
+	( ( field._new || field._no_data ) && ! field._id_edited )
 	|| field.save_field === false
 	|| ( field.type === 'post' && field.parent )
 );
