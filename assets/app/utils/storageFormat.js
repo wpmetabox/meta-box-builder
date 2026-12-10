@@ -12,7 +12,7 @@ const TYPE_FORMATS = {
 	...Object.fromEntries( [ 'group', 'key_value', 'fieldset_text', 'background', 'link' ].map( t => [ t, `nested:${ t }` ] ) ),
 	// Always an array (even without multiple). Align with Meta Box save behavior.
 	...Object.fromEntries( [
-		'autocomplete', 'checkbox_list', 'file', 'file_advanced', 'file_upload',
+		'autocomplete', 'file', 'file_advanced', 'file_upload',
 		'image', 'image_advanced', 'image_upload', 'text_list', 'video',
 		...ARRAY_FIELD_TYPES,
 	].map( t => [ t, 'array' ] ) ),
