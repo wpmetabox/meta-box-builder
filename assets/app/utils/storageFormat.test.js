@@ -109,4 +109,16 @@ describe( 'isStorageFormatDifferent', () => {
 		expect( isStorageFormatDifferent( { type: 'text' }, 'checkbox' ) ).toBe( true );
 		expect( isStorageFormatDifferent( { type: 'checkbox' }, 'image' ) ).toBe( true );
 	} );
+
+	it( 'does not warn when the target type stores no meta', () => {
+		expect( isStorageFormatDifferent( { type: 'text' }, 'heading' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'text' }, 'divider' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'image' }, 'taxonomy' ) ).toBe( false );
+	} );
+
+	it( 'does not trust _new/_no_data after the id was edited', () => {
+		expect( isStorageFormatDifferent( { type: 'image', _no_data: true, _id_changed: true }, 'text' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'image', _new: true, _id_changed: true }, 'text' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'image', _no_data: true }, 'text' ) ).toBe( false );
+	} );
 } );

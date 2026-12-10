@@ -275,7 +275,8 @@ const buildField = ( { _new, _no_data, _id_changed, _original_id, chosen, select
 // Clipboard keeps "no saved data" (also for sub-fields) so a cut of an unsaved field does not warn after paste.
 const toClipboardField = field => {
 	const built = buildField( field );
-	const result = field._new || field._no_data ? { ...built, _no_data: true } : built;
+	const unsaved = ( field._new || field._no_data ) && ! field._id_changed;
+	const result = unsaved ? { ...built, _no_data: true } : built;
 
 	return field.type === 'group' && lists.has( field._id )
 		? { ...result, fields: lists.get( field._id ).getState().fields.map( toClipboardField ) }

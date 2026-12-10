@@ -42,8 +42,7 @@ export const getStorageFormat = ( field = {} ) => {
 
 /** Field has no saved meta value. */
 const hasNoSavedValue = field => (
-	field._new
-	|| field._no_data
+	( ( field._new || field._no_data ) && ! field._id_changed )
 	|| field.save_field === false
 	|| ( field.type === 'post' && field.parent )
 );
@@ -57,11 +56,13 @@ export const isStorageFormatDifferent = ( fromField, toType ) => {
 	}
 
 	const fromFormat = getStorageFormat( fromField );
-	if ( fromFormat === 'none' ) {
+	const toFormat   = getStorageFormat( { ...fromField, type: toType } );
+
+	// Neither side reads/writes meta: existing data stays in the DB untouched.
+	if ( fromFormat === 'none' || toFormat === 'none' ) {
 		return false;
 	}
 
-	const toFormat = getStorageFormat( { ...fromField, type: toType } );
 	// A stored 1/0 is still readable by a single-value field; the reverse loses values (radio → switch).
 	if ( fromFormat === 'boolean' && toFormat === 'scalar' ) {
 		return false;
