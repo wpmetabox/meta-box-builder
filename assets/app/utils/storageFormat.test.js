@@ -15,7 +15,7 @@ describe( 'getStorageFormat', () => {
 
 	it( 'treats field_type checkbox_list as array', () => {
 		expect( getStorageFormat( { type: 'post', field_type: 'checkbox_list' } ) ).toBe( 'array' );
-		expect( getStorageFormat( { type: 'taxonomy', field_type: 'select_tree' } ) ).toBe( 'array' );
+		expect( getStorageFormat( { type: 'taxonomy_advanced', field_type: 'select_tree' } ) ).toBe( 'array' );
 	} );
 
 	it( 'treats select multiple as array', () => {
@@ -75,5 +75,26 @@ describe( 'isStorageFormatDifferent', () => {
 
 	it( 'skips duplicated/pasted fields', () => {
 		expect( isStorageFormatDifferent( { type: 'image', _no_data: true }, 'text' ) ).toBe( false );
+	} );
+
+	it( 'treats autocomplete as array', () => {
+		expect( isStorageFormatDifferent( { type: 'autocomplete' }, 'text' ) ).toBe( true );
+	} );
+
+	it( 'reads array field_type on sidebar and model', () => {
+		expect( isStorageFormatDifferent( { type: 'sidebar', field_type: 'checkbox_list' }, 'text' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'model', field_type: 'checkbox_list' }, 'text' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'model', multiple: true }, 'text' ) ).toBe( true );
+	} );
+
+	it( 'does not warn for fields that save no value', () => {
+		expect( isStorageFormatDifferent( { type: 'taxonomy', multiple: true }, 'text' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'post', multiple: true, parent: true }, 'text' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'select', multiple: true, save_field: false }, 'text' ) ).toBe( false );
+	} );
+
+	it( 'taxonomy_advanced multiple is a string, not an array', () => {
+		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', multiple: true }, 'text' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', field_type: 'checkbox_list' }, 'text' ) ).toBe( true );
 	} );
 } );

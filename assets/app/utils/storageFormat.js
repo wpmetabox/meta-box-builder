@@ -1,56 +1,34 @@
+// Keep this file dependency-free so it can be unit tested without WordPress externals.
 export const ARRAY_FIELD_TYPES = [ 'checkbox_list', 'checkbox_tree', 'select_tree' ];
 
-/** No meta value stored. */
-const NONE_TYPES = [ 'button', 'custom_html', 'divider', 'heading', 'tab' ];
-
-/** Always boolean 0/1. */
-const BOOLEAN_TYPES = [ 'checkbox', 'switch' ];
-
-/** Always nested structure. */
-const NESTED_TYPES = [ 'group', 'key_value', 'fieldset_text', 'background', 'link' ];
-
 /**
- * Always store an array of values/IDs (even without multiple).
- * Align with Meta Box save behavior, not SQL column suggestions.
+ * Storage format of types that always store the same shape.
+ * none: no meta value (taxonomy only sets post terms).
  */
-const ALWAYS_ARRAY_TYPES = [
-	'checkbox_list',
-	'file',
-	'file_advanced',
-	'file_upload',
-	'image',
-	'image_advanced',
-	'image_upload',
-	'text_list',
-	'video',
-];
+const TYPE_FORMATS = {
+	...Object.fromEntries( [ 'button', 'custom_html', 'divider', 'heading', 'tab', 'taxonomy' ].map( t => [ t, 'none' ] ) ),
+	...Object.fromEntries( [ 'checkbox', 'switch' ].map( t => [ t, 'boolean' ] ) ),
+	...Object.fromEntries( [ 'group', 'key_value', 'fieldset_text', 'background', 'link' ].map( t => [ t, 'nested' ] ) ),
+	// Always an array (even without multiple). Align with Meta Box save behavior.
+	...Object.fromEntries( [
+		'autocomplete', 'checkbox_list', 'file', 'file_advanced', 'file_upload',
+		'image', 'image_advanced', 'image_upload', 'text_list', 'video',
+		...ARRAY_FIELD_TYPES,
+	].map( t => [ t, 'array' ] ) ),
+};
 
-/** Types that expose the `multiple` setting (RestApi/Fields.php, ModelField.php). */
-const MULTIPLE_TYPES = [
-	'button_group', 'image_select', 'model', 'post', 'select',
-	'select_advanced', 'taxonomy', 'taxonomy_advanced', 'user',
-];
+/** Types with `multiple` that store an array. taxonomy_advanced is excluded: it stores a comma-separated string. */
+const MULTIPLE_TYPES = [ 'button_group', 'image_select', 'model', 'post', 'select', 'select_advanced', 'user' ];
 
-/** Types that expose the `field_type` setting. */
-const FIELD_TYPE_TYPES = [ 'post', 'taxonomy', 'taxonomy_advanced', 'user' ];
-
+/** Types with the `field_type` setting. */
+const FIELD_TYPE_TYPES = [ 'model', 'post', 'sidebar', 'taxonomy_advanced', 'user' ];
 
 export const getStorageFormat = ( field = {} ) => {
 	const type = field.type || '';
 
-	if ( NONE_TYPES.includes( type ) ) {
-		return 'none';
+	if ( TYPE_FORMATS[ type ] ) {
+		return TYPE_FORMATS[ type ];
 	}
-	if ( BOOLEAN_TYPES.includes( type ) ) {
-		return 'boolean';
-	}
-	if ( NESTED_TYPES.includes( type ) ) {
-		return 'nested';
-	}
-	if ( ALWAYS_ARRAY_TYPES.includes( type ) || ARRAY_FIELD_TYPES.includes( type ) ) {
-		return 'array';
-	}
-	// Read the flags only when the type supports them; stale values are ignored.
 	if ( FIELD_TYPE_TYPES.includes( type ) && ARRAY_FIELD_TYPES.includes( field.field_type ) ) {
 		return 'array';
 	}
@@ -61,17 +39,23 @@ export const getStorageFormat = ( field = {} ) => {
 	return 'scalar';
 };
 
+/** Field has no saved meta value. */
+const hasNoSavedValue = field => (
+	field._new
+	|| field._no_data
+	|| field.save_field === false
+	|| ( field.type === 'post' && field.parent )
+);
+
 export const isStorageFormatDifferent = ( fromField, toType ) => {
 	if ( ! fromField?.type || ! toType || fromField.type === toType ) {
 		return false;
 	}
-	// New, duplicated or pasted field: no saved data yet.
-	if ( fromField._new || fromField._no_data ) {
+	if ( hasNoSavedValue( fromField ) ) {
 		return false;
 	}
 
 	const fromFormat = getStorageFormat( fromField );
-	// Field type that stores no meta (heading, divider...).
 	if ( fromFormat === 'none' ) {
 		return false;
 	}
