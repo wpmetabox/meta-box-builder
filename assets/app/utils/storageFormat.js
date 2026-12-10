@@ -8,7 +8,8 @@ export const ARRAY_FIELD_TYPES = [ 'checkbox_list', 'checkbox_tree', 'select_tre
 const TYPE_FORMATS = {
 	...Object.fromEntries( [ 'button', 'custom_html', 'divider', 'heading', 'tab', 'taxonomy' ].map( t => [ t, 'none' ] ) ),
 	...Object.fromEntries( [ 'checkbox', 'switch' ].map( t => [ t, 'boolean' ] ) ),
-	...Object.fromEntries( [ 'group', 'key_value', 'fieldset_text', 'background', 'link' ].map( t => [ t, 'nested' ] ) ),
+	// Each composite type has its own structure, so each is its own format.
+	...Object.fromEntries( [ 'group', 'key_value', 'fieldset_text', 'background', 'link' ].map( t => [ t, `nested:${ t }` ] ) ),
 	// Always an array (even without multiple). Align with Meta Box save behavior.
 	...Object.fromEntries( [
 		'autocomplete', 'checkbox_list', 'file', 'file_advanced', 'file_upload',
@@ -60,5 +61,11 @@ export const isStorageFormatDifferent = ( fromField, toType ) => {
 		return false;
 	}
 
-	return fromFormat !== getStorageFormat( { ...fromField, type: toType } );
+	const toFormat = getStorageFormat( { ...fromField, type: toType } );
+	// A stored 1/0 is still readable by a single-value field; the reverse loses values (radio → switch).
+	if ( fromFormat === 'boolean' && toFormat === 'scalar' ) {
+		return false;
+	}
+
+	return fromFormat !== toFormat;
 };

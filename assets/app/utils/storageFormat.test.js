@@ -97,4 +97,16 @@ describe( 'isStorageFormatDifferent', () => {
 		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', multiple: true }, 'text' ) ).toBe( false );
 		expect( isStorageFormatDifferent( { type: 'taxonomy_advanced', field_type: 'checkbox_list' }, 'text' ) ).toBe( true );
 	} );
+
+	it( 'warns between different composite types', () => {
+		expect( isStorageFormatDifferent( { type: 'link' }, 'background' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'key_value' }, 'group' ) ).toBe( true );
+	} );
+
+	it( 'boolean → scalar is safe, scalar → boolean is not', () => {
+		expect( isStorageFormatDifferent( { type: 'checkbox' }, 'text' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'checkbox' }, 'switch' ) ).toBe( false );
+		expect( isStorageFormatDifferent( { type: 'text' }, 'checkbox' ) ).toBe( true );
+		expect( isStorageFormatDifferent( { type: 'checkbox' }, 'image' ) ).toBe( true );
+	} );
 } );
