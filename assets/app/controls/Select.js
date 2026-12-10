@@ -1,5 +1,5 @@
 import { Button, Flex, Modal } from '@wordpress/components';
-import { useEffect, useState } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { isStorageFormatDifferent } from '../utils/storageFormat';
 import { useToggle } from '../hooks/useToggle';
@@ -19,63 +19,45 @@ const Select = ( {
 } ) => {
 	const toggle = useToggle( componentId );
 	const isTypeControl = componentName === 'type';
-
-	const [ value, setValue ] = useState( defaultValue || '' );
 	const [ pendingType, setPendingType ] = useState( null );
 
-	// Sync when field.type changes from outside (duplicate, undo, etc.)
-	useEffect( () => {
-		if ( isTypeControl ) {
-			setValue( defaultValue || '' );
-		}
-	}, [ isTypeControl, defaultValue ] );
-
-	const applyTypeChange = ( newType ) => {
-		setValue( newType );
+	const applyChange = ( newValue ) => {
 		toggle();
-		onChange && onChange( { target: { value: newType } } );
-		updateField( name, newType );
+		onChange && onChange( { target: { value: newValue } } );
+		updateField( name, newValue );
 	};
 
 	const handleChange = e => {
 		const newValue = e.target.value;
 
-		if ( !isTypeControl ) {
-			toggle();
-			onChange && onChange( e );
-			updateField( name, newValue );
+		if ( ! isTypeControl ) {
+			applyChange( newValue );
 			return;
 		}
 
-		const currentType = field?.type || defaultValue || '';
-
-		if ( isStorageFormatDifferent( currentType, newValue ) ) {
+		if ( isStorageFormatDifferent( field, newValue ) ) {
 			setPendingType( newValue );
-			// Keep select on current type until user confirms
-			e.target.value = currentType;
 			return;
 		}
 
-		applyTypeChange( newValue );
+		applyChange( newValue );
 	};
 
 	const confirmTypeChange = () => {
 		if ( pendingType ) {
-			applyTypeChange( pendingType );
+			applyChange( pendingType );
 		}
 		setPendingType( null );
 	};
 
-	const cancelTypeChange = () => {
-		setPendingType( null );
-	};
+	const cancelTypeChange = () => setPendingType( null );
 
 	// Check if options are grouped (have nested objects)
 	const isGrouped = options && typeof options === 'object' &&
 		Object.values( options ).some( value => typeof value === 'object' && value !== null );
 
 	const renderOptions = () => {
-		if ( !isGrouped ) {
+		if ( ! isGrouped ) {
 			// Regular flat options
 			return Object.entries( options || {} ).map( ( [ optValue, label ] ) =>
 				<option key={ optValue } value={ optValue }>{ label }</option>
@@ -102,7 +84,7 @@ const Select = ( {
 	};
 
 	const selectProps = isTypeControl
-		? { value, onChange: handleChange }
+		? { value: defaultValue || '', onChange: handleChange }
 		: { defaultValue, onChange: handleChange };
 
 	return (
