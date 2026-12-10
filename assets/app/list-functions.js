@@ -56,6 +56,11 @@ const cloneField = ( source, remap, keepId ) => {
 	const id = `${ field.type }_${ uniqid() }`;
 	const newField = { ...field, _id: id, id: keepId ? field.id : id };
 
+	// Copy, duplicate and paste get a new id, so no saved data is linked to them.
+	if ( !keepId ) {
+		newField._no_data = true;
+	}
+
 	if ( remap && field.conditional_logic?.when ) {
 		newField.conditional_logic = remapConditionalLogic( field.conditional_logic, remap );
 	}
@@ -260,8 +265,8 @@ const getList = id => {
 };
 
 // Get the field to save: without temporary keys, and with sub-fields for groups.
-// _new, _id_changed and _original_id are used in the builder. chosen and selected are used by SortableJS.
-const buildField = ( { _new, _id_changed, _original_id, chosen, selected, ...field } ) => (
+// _new, _no_data, _id_changed and _original_id are used in the builder. chosen and selected are used by SortableJS.
+const buildField = ( { _new, _no_data, _id_changed, _original_id, chosen, selected, ...field } ) => (
 	field.type === 'group' && lists.has( field._id )
 		? { ...field, fields: lists.get( field._id ).getState().fields.map( buildField ) }
 		: field

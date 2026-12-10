@@ -85,6 +85,10 @@ const getControlSettings = control => {
 	if ( control.name === 'ItemTitle' ) {
 		return [ 'item_title', 'model' ];
 	}
+	if ( control.setting === 'type' ) {
+		// storageFormat helper reads these when the type changes.
+		return [ 'type', 'multiple', 'field_type' ];
+	}
 
 	return [ control.setting ];
 };

@@ -1,5 +1,4 @@
-/** Object-choice field_type values that always store a serialized array. */
-const ARRAY_FIELD_TYPES = [ 'checkbox_list', 'checkbox_tree', 'select_tree' ];
+export const ARRAY_FIELD_TYPES = [ 'checkbox_list', 'checkbox_tree', 'select_tree' ];
 
 /** No meta value stored. */
 const NONE_TYPES = [ 'button', 'custom_html', 'divider', 'heading', 'tab' ];
@@ -26,13 +25,16 @@ const ALWAYS_ARRAY_TYPES = [
 	'video',
 ];
 
-/**
- * Resolve how a field stores values in the DB.
- * Uses type + multiple + field_type (same signals as columnTypes / Generator).
- *
- * @param {Object} field Field settings (or partial { type, multiple, field_type }).
- * @return {'none'|'boolean'|'scalar'|'array'|'nested'}
- */
+/** Types that expose the `multiple` setting (RestApi/Fields.php, ModelField.php). */
+const MULTIPLE_TYPES = [
+	'button_group', 'image_select', 'model', 'post', 'select',
+	'select_advanced', 'taxonomy', 'taxonomy_advanced', 'user',
+];
+
+/** Types that expose the `field_type` setting. */
+const FIELD_TYPE_TYPES = [ 'post', 'taxonomy', 'taxonomy_advanced', 'user' ];
+
+
 export const getStorageFormat = ( field = {} ) => {
 	const type = field.type || '';
 
@@ -45,43 +47,34 @@ export const getStorageFormat = ( field = {} ) => {
 	if ( NESTED_TYPES.includes( type ) ) {
 		return 'nested';
 	}
-	if ( ALWAYS_ARRAY_TYPES.includes( type ) ) {
+	if ( ALWAYS_ARRAY_TYPES.includes( type ) || ARRAY_FIELD_TYPES.includes( type ) ) {
 		return 'array';
 	}
-	// Object-choice field_type forces array (post/taxonomy displayed as checkbox_list, etc.)
-	if ( ARRAY_FIELD_TYPES.includes( field.field_type ) || ARRAY_FIELD_TYPES.includes( type ) ) {
+	// Read the flags only when the type supports them; stale values are ignored.
+	if ( FIELD_TYPE_TYPES.includes( type ) && ARRAY_FIELD_TYPES.includes( field.field_type ) ) {
 		return 'array';
 	}
-	if ( field.multiple ) {
+	if ( MULTIPLE_TYPES.includes( type ) && field.multiple ) {
 		return 'array';
 	}
 
-	// single_image, file_input, post, user, taxonomy, taxonomy_advanced, model,
-	// select, radio, text, … → one value unless multiple / field_type above.
 	return 'scalar';
 };
 
-/**
- * @param {Object} fromField Current field settings.
- * @param {string} toType    New field type slug.
- * @return {boolean}
- */
 export const isStorageFormatDifferent = ( fromField, toType ) => {
 	if ( ! fromField?.type || ! toType || fromField.type === toType ) {
 		return false;
 	}
-	// New field has no saved data yet.
-	if ( fromField._new ) {
+	// New, duplicated or pasted field: no saved data yet.
+	if ( fromField._new || fromField._no_data ) {
 		return false;
 	}
 
 	const fromFormat = getStorageFormat( fromField );
-	// Target: same multiple/field_type until user changes them after switch.
-	const toFormat = getStorageFormat( {
-		type: toType,
-		multiple: fromField.multiple,
-		field_type: fromField.field_type,
-	} );
+	// Field type that stores no meta (heading, divider...).
+	if ( fromFormat === 'none' ) {
+		return false;
+	}
 
-	return fromFormat !== toFormat;
+	return fromFormat !== getStorageFormat( { ...fromField, type: toType } );
 };

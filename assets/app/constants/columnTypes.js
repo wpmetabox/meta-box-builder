@@ -104,7 +104,7 @@ const VARCHAR_FIELD_TYPES = [
 const BIGINT_FIELD_TYPES = [ 'model', 'post', 'single_image', 'taxonomy_advanced', 'user' ];
 
 /** Object-choice field_type values that always store a serialized array. */
-const ARRAY_FIELD_TYPES = [ 'checkbox_list', 'checkbox_tree', 'select_tree' ];
+import { ARRAY_FIELD_TYPES } from '../utils/storageFormat';
 
 const isIntegerStep = step => {
 	if ( ! step ) {
