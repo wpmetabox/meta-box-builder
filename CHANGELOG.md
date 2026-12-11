@@ -1,6 +1,6 @@
 ### Unreleased
 
-- Fix PHP errors in the field preview request for cloneable textarea, wysiwyg, oEmbed and file input fields
+- Fix PHP errors for cloneable fields in the builder, caused by unneeded preview requests for fields that already have a native preview
 
 ### 5.8.0 - 2026-12-08
 

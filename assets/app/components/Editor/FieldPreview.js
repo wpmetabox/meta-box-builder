@@ -39,9 +39,11 @@ const builtInFieldTypes = [
 	'email',
 	'fieldset_text',
 	'file',
+	'file_advanced',
 	'file_input',
 	'file_upload',
 	'heading',
+	'hidden',
 	'icon',
 	'image',
 	'image_advanced',
@@ -87,6 +89,12 @@ const builtInFieldTypes = [
 	'tab',
 ];
 
+// Only for field types without a native preview, e.g. custom field types from third parties.
+const HtmlPreview = ( { field } ) => {
+	const { data } = useFetch( { api: 'field-html', params: { field }, method: 'POST' } );
+	return <div dangerouslySetInnerHTML={ { __html: data } } />;
+};
+
 const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 	let { fieldTypes } = useFieldTypes();
 	fieldTypes = Object.fromEntries(
@@ -100,8 +108,6 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 	const setFieldActive = useActiveField( state => state.setFieldActive );
 	const hasCustomColumns = useColumns( state => state.hasCustomColumns() );
 	const isActive = useActiveField( state => state.fieldId === field._id );
-
-	const { data: fieldHTML } = useFetch( { api: 'field-html', params: { field }, method: 'POST' } );
 
 	const toggleSettings = e => {
 		if ( !isClickedOnAField( e ) ) {
@@ -187,7 +193,7 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 				}
 				<Base field={ field } { ...fieldActions } updateField={ update }>
 					<Suspense fallback={ null }>
-						{ FieldType ? <FieldType field={ field } parent={ parent } updateField={ update } /> : <div dangerouslySetInnerHTML={ { __html: fieldHTML } } /> }
+						{ FieldType ? <FieldType field={ field } parent={ parent } updateField={ update } /> : <HtmlPreview field={ field } /> }
 					</Suspense>
 				</Base>
 			</div>
