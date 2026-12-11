@@ -1,3 +1,7 @@
+### Unreleased
+
+- Fix PHP errors for cloneable fields in the builder, caused by unneeded preview requests for fields that already have a native preview
+
 ### 5.8.0 - 2026-12-08
 
 **Highlights:**
