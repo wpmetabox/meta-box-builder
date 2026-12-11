@@ -1,4 +1,6 @@
 // Keep this file dependency-free so it can be unit tested without WordPress externals.
+
+/** Object-choice field_type values that always store a serialized array. */
 export const ARRAY_FIELD_TYPES = [ 'checkbox_list', 'checkbox_tree', 'select_tree' ];
 
 /**
@@ -40,18 +42,12 @@ export const getStorageFormat = ( field = {} ) => {
 	return 'scalar';
 };
 
-/** Field has no saved meta value. */
-const hasNoSavedValue = field => (
-	( ( field._new || field._no_data ) && ! field._id_edited )
-	|| field.save_field === false
-	|| ( field.type === 'post' && field.parent )
-);
-
 export const isStorageFormatDifferent = ( fromField, toType ) => {
 	if ( ! fromField?.type || ! toType || fromField.type === toType ) {
 		return false;
 	}
-	if ( hasNoSavedValue( fromField ) ) {
+	// A field added in this session has no saved value yet.
+	if ( fromField._new ) {
 		return false;
 	}
 

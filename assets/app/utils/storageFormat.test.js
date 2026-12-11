@@ -73,10 +73,6 @@ describe( 'isStorageFormatDifferent', () => {
 		expect( isStorageFormatDifferent( { type: 'heading' }, 'text' ) ).toBe( false );
 	} );
 
-	it( 'skips duplicated/pasted fields', () => {
-		expect( isStorageFormatDifferent( { type: 'image', _no_data: true }, 'text' ) ).toBe( false );
-	} );
-
 	it( 'treats autocomplete as array', () => {
 		expect( isStorageFormatDifferent( { type: 'autocomplete' }, 'text' ) ).toBe( true );
 	} );
@@ -85,12 +81,6 @@ describe( 'isStorageFormatDifferent', () => {
 		expect( isStorageFormatDifferent( { type: 'sidebar', field_type: 'checkbox_list' }, 'text' ) ).toBe( true );
 		expect( isStorageFormatDifferent( { type: 'model', field_type: 'checkbox_list' }, 'text' ) ).toBe( true );
 		expect( isStorageFormatDifferent( { type: 'model', multiple: true }, 'text' ) ).toBe( true );
-	} );
-
-	it( 'does not warn for fields that save no value', () => {
-		expect( isStorageFormatDifferent( { type: 'taxonomy', multiple: true }, 'text' ) ).toBe( false );
-		expect( isStorageFormatDifferent( { type: 'post', multiple: true, parent: true }, 'text' ) ).toBe( false );
-		expect( isStorageFormatDifferent( { type: 'select', multiple: true, save_field: false }, 'text' ) ).toBe( false );
 	} );
 
 	it( 'warns between different composite types', () => {
@@ -109,14 +99,6 @@ describe( 'isStorageFormatDifferent', () => {
 		expect( isStorageFormatDifferent( { type: 'text' }, 'heading' ) ).toBe( false );
 		expect( isStorageFormatDifferent( { type: 'text' }, 'divider' ) ).toBe( false );
 		expect( isStorageFormatDifferent( { type: 'image' }, 'taxonomy' ) ).toBe( false );
-	} );
-
-	it( 'does not trust _new/_no_data after the id was edited', () => {
-		expect( isStorageFormatDifferent( { type: 'image', _no_data: true, _id_edited: true }, 'text' ) ).toBe( true );
-		expect( isStorageFormatDifferent( { type: 'image', _new: true, _id_edited: true }, 'text' ) ).toBe( true );
-		expect( isStorageFormatDifferent( { type: 'image', _no_data: true }, 'text' ) ).toBe( false );
-		// _id_changed only stops auto-generating the id (set on name blur), so it must not matter.
-		expect( isStorageFormatDifferent( { type: 'image', _no_data: true, _id_changed: true }, 'text' ) ).toBe( false );
 	} );
 
 	it( 'taxonomy_advanced is always a comma-separated string', () => {

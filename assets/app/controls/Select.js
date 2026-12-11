@@ -1,66 +1,40 @@
-import { Button, Flex, Modal } from '@wordpress/components';
-import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { isStorageFormatDifferent } from '../utils/storageFormat';
 import { useToggle } from '../hooks/useToggle';
+import { isStorageFormatDifferent } from '../utils/storageFormat';
 import DivRow from './DivRow';
 
-const Select = ( {
-	componentId,
-	componentName,
-	name,
-	options,
-	defaultValue,
-	onChange,
-	placeholder,
-	updateField,
-	field,
-	...rest
-} ) => {
+const Select = ( { componentId, componentName, name, options, defaultValue, onChange, placeholder, updateField, field, ...rest } ) => {
 	const toggle = useToggle( componentId );
-	const isTypeControl = componentName === 'type';
-	const [ pendingType, setPendingType ] = useState( null );
-
-	const applyChange = ( newValue ) => {
-		toggle();
-		onChange && onChange( { target: { value: newValue } } );
-		updateField( name, newValue );
-	};
 
 	const handleChange = e => {
-		const newValue = e.target.value;
-
-		if ( ! isTypeControl ) {
-			applyChange( newValue );
+		if (
+			componentName === 'type'
+			&& isStorageFormatDifferent( field, e.target.value )
+			&& ! confirm( sprintf(
+				/* translators: 1: current field type, 2: new field type */
+				__( 'Changing from "%1$s" to "%2$s" may make existing field values unreadable or appear empty, because these types store data in different formats. Existing data in the database is not deleted. Continue?', 'meta-box-builder' ),
+				field.type,
+				e.target.value
+			) )
+		) {
+			e.target.value = defaultValue;
 			return;
 		}
 
-		if ( isStorageFormatDifferent( field, newValue ) ) {
-			setPendingType( newValue );
-			return;
-		}
-
-		applyChange( newValue );
+		toggle();
+		onChange && onChange( e );
+		updateField( name, e.target.value );
 	};
-
-	const confirmTypeChange = () => {
-		if ( pendingType ) {
-			applyChange( pendingType );
-		}
-		setPendingType( null );
-	};
-
-	const cancelTypeChange = () => setPendingType( null );
 
 	// Check if options are grouped (have nested objects)
 	const isGrouped = options && typeof options === 'object' &&
 		Object.values( options ).some( value => typeof value === 'object' && value !== null );
 
 	const renderOptions = () => {
-		if ( ! isGrouped ) {
+		if ( !isGrouped ) {
 			// Regular flat options
-			return Object.entries( options || {} ).map( ( [ optValue, label ] ) =>
-				<option key={ optValue } value={ optValue }>{ label }</option>
+			return Object.entries( options || {} ).map( ( [ value, label ] ) =>
+				<option key={ value } value={ value }>{ label }</option>
 			);
 		}
 
@@ -70,67 +44,24 @@ const Select = ( {
 				return (
 					<optgroup key={ groupKey } label={ groupKey }>
 						{
-							Object.entries( groupOptions ).map( ( [ optValue, label ] ) =>
-								<option key={ optValue } value={ optValue }>{ label }</option>
+							Object.entries( groupOptions ).map( ( [ value, label ] ) =>
+								<option key={ value } value={ value }>{ label }</option>
 							)
 						}
 					</optgroup>
 				);
 			}
-
 			// Fallback for non-grouped items
 			return <option key={ groupKey } value={ groupKey }>{ groupOptions }</option>;
 		} );
 	};
 
-	const selectProps = isTypeControl
-		? { value: defaultValue || '', onChange: handleChange }
-		: { defaultValue, onChange: handleChange };
-
-	return (
-		<>
-			<DivRow htmlFor={ componentId } { ...rest }>
-				<select id={ componentId } { ...selectProps } required={ rest.required }>
-					<option value="">{ placeholder }</option>
-					{ renderOptions() }
-				</select>
-			</DivRow>
-
-			{ pendingType && (
-				<Modal
-					title={ __( 'Change field type?', 'meta-box-builder' ) }
-					onRequestClose={ cancelTypeChange }
-					className="mbb-type-change-modal"
-				>
-					<p>
-						{ sprintf(
-							/* translators: 1: current field type, 2: new field type */
-							__(
-								'Changing from "%1$s" to "%2$s" may make existing field values unreadable or appear empty, because these types store data in different formats.',
-								'meta-box-builder'
-							),
-							field?.type || defaultValue,
-							pendingType
-						) }
-					</p>
-					<p>
-						{ __(
-							'Existing data in the database is not deleted, but it may not display correctly with the new type.',
-							'meta-box-builder'
-						) }
-					</p>
-					<Flex justify="flex-end" gap={ 2 }>
-						<Button variant="tertiary" onClick={ cancelTypeChange }>
-							{ __( 'Cancel', 'meta-box-builder' ) }
-						</Button>
-						<Button variant="primary" onClick={ confirmTypeChange }>
-							{ __( 'Change type', 'meta-box-builder' ) }
-						</Button>
-					</Flex>
-				</Modal>
-			) }
-		</>
-	);
+	return <DivRow htmlFor={ componentId } { ...rest }>
+		<select id={ componentId } defaultValue={ defaultValue } onChange={ handleChange } required={ rest.required }>
+			<option value="">{ placeholder }</option>
+			{ renderOptions() }
+		</select>
+	</DivRow>;
 };
 
 export default Select;

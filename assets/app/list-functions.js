@@ -56,11 +56,6 @@ const cloneField = ( source, remap, keepId ) => {
 	const id = `${ field.type }_${ uniqid() }`;
 	const newField = { ...field, _id: id, id: keepId ? field.id : id };
 
-	// Copy, duplicate and paste get a new id, so no saved data is linked to them.
-	if ( !keepId ) {
-		newField._no_data = true;
-	}
-
 	if ( remap && field.conditional_logic?.when ) {
 		newField.conditional_logic = remapConditionalLogic( field.conditional_logic, remap );
 	}
@@ -265,23 +260,12 @@ const getList = id => {
 };
 
 // Get the field to save: without temporary keys, and with sub-fields for groups.
-// _new, _no_data, _id_changed and _original_id are used in the builder. chosen and selected are used by SortableJS.
-const buildField = ( { _new, _no_data, _id_changed, _id_edited, _original_id, chosen, selected, ...field } ) => (
+// _new, _id_changed and _original_id are used in the builder. chosen and selected are used by SortableJS.
+const buildField = ( { _new, _id_changed, _original_id, chosen, selected, ...field } ) => (
 	field.type === 'group' && lists.has( field._id )
 		? { ...field, fields: lists.get( field._id ).getState().fields.map( buildField ) }
 		: field
 );
-
-// Clipboard keeps "no saved data" (also for sub-fields) so a cut of an unsaved field does not warn after paste.
-const toClipboardField = field => {
-	const built = buildField( field );
-	const unsaved = ( field._new || field._no_data ) && ! field._id_edited;
-	const result = unsaved ? { ...built, _no_data: true } : built;
-
-	return field.type === 'group' && lists.has( field._id )
-		? { ...result, fields: lists.get( field._id ).getState().fields.map( toClipboardField ) }
-		: result;
-};
 
 export const duplicateOf = field => {
 	const newField = cloneField( buildField( field ) );
@@ -296,7 +280,7 @@ export const copyField = ( field, mode ) => {
 		mode,
 		prefix: getPrefix(),
 		fieldIds: [ ...lists.values() ].flatMap( list => list.getState().fields ).map( item => item.id ).filter( Boolean ),
-		value: toClipboardField( field ),
+		value: buildField( field ),
 	} );
 
 	// Remove the field now so a paste cannot land inside it.

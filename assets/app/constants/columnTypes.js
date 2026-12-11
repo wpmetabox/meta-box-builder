@@ -1,7 +1,5 @@
 import { __ } from '@wordpress/i18n';
 import { uniqid } from '../functions';
-
-/** Object-choice field_type values that always store a serialized array. */
 import { ARRAY_FIELD_TYPES } from '../utils/storageFormat';
 
 export const COLUMN_TYPE_GROUPS = [

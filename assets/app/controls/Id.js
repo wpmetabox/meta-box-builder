@@ -77,7 +77,6 @@ const Id = ( { field, componentId, updateField, ...rest } ) => {
 
 		updateField( 'id', filteredContent );
 		updateField( '_id_changed', true );
-		updateField( '_id_edited', true );
 		checkDuplicateId( filteredContent );
 	};
 
