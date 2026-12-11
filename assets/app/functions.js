@@ -155,6 +155,15 @@ export const maybeArrayToObject = ( arr, key ) => {
 	return typeof arr === 'object' ? arr : {};
 };
 
+// Only source-group field IDs take a prefix, even when the ID already starts with the destination prefix.
+export const remapFieldName = ( name, { sourcePrefix, prefix, fieldIds } ) => {
+	if ( sourcePrefix ) {
+		const bare = name?.startsWith( sourcePrefix ) ? name.slice( sourcePrefix.length ) : '';
+		return bare && fieldIds.includes( bare ) ? `${ prefix }${ bare }` : name;
+	}
+	return fieldIds.includes( name ) ? `${ prefix }${ name }` : name;
+};
+
 export const isMac = () => {
 	// Modern (Chromium-based browsers)
 	if ( navigator.userAgentData?.platform ) {

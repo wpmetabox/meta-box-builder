@@ -85,6 +85,10 @@ const getControlSettings = control => {
 	if ( control.name === 'ItemTitle' ) {
 		return [ 'item_title', 'model' ];
 	}
+	if ( control.setting === 'type' ) {
+		// The type change warning reads these settings.
+		return [ 'type', 'multiple', 'field_type' ];
+	}
 
 	return [ control.setting ];
 };

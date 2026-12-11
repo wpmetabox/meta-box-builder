@@ -181,7 +181,7 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 				id={ `mb-field-${ field._id }` }
 				onClick={ toggleSettings }
 			>
-				<Toolbar show={ false } field={ field } { ...fieldActions } />
+				<Toolbar show={ false } field={ f } { ...fieldActions } />
 				{
 					MbbApp.extensions.columns && (
 						<div

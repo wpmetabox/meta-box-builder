@@ -1,60 +1,16 @@
-import { DropdownMenu, MenuGroup, MenuItem, Modal } from '@wordpress/components';
-import { useState } from "@wordpress/element";
+import { DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
 import { __ } from "@wordpress/i18n";
 import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
-import getList from '../../../list-functions';
-import AddFieldContent from '../../AddFieldContent';
+import ClipboardMenuItems from '../../ClipboardMenuItems';
 import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../../ConditionalLogicMenuItems';
+import useFieldActions from '../../../hooks/useFieldActions';
 
-const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, removeField, moveFieldUp, moveFieldDown, updateField } ) => {
-	const [ action, setAction ] = useState( () => () => {} );
-	const [ isOpen, setOpen ] = useState( false );
-	const openModal = () => setOpen( true );
-	const closeModal = () => setOpen( false );
+const Actions = ( { field, insertField, indexOf, removeField, moveFieldUp, moveFieldDown, updateField } ) => {
+	const { addField, duplicate, remove, addFieldModal } = useFieldActions( { field, insertField, indexOf, removeField } );
 
-	const actionMap = {
-		addBefore: fieldType => addFieldBefore( field._id, fieldType ),
-		addAfter: fieldType => addFieldAfter( field._id, fieldType ),
-	};
-
-	if ( field.type === 'group' ) {
-		const { prependField, addField } = getList( field._id ).getState();
-		actionMap.addSubFieldBefore = fieldType => prependField( fieldType );
-		actionMap.addSubFieldAfter = fieldType => addField( fieldType );
-	}
-
-	const actionCallback = ( closeMenu, name ) => () => {
-		closeMenu();
-		openModal();
-		setAction( () => actionMap[ name ] );
-	};
-
-	const duplicate = closeMenu => () => {
-		closeMenu();
-		duplicateField( field._id );
-	};
-
-	const remove = closeMenu => () => {
-		closeMenu();
-
-		let message = __( 'Do you really want to remove this field? Removing this field does NOT remove its data in the database.', 'meta-box-builder' );
-		if ( MbbApp.extensions.aio ) {
-			message += ' ' + __( 'To remove the data from the database, please go to Meta Box > Tools.', 'meta-box-builder' );
-		}
-
-		if ( confirm( message ) ) {
-			removeField( field._id );
-		}
-	};
-
-	const moveUp = closeMenu => () => {
-		closeMenu();
-		moveFieldUp( field._id );
-	};
-
-	const moveDown = closeMenu => () => {
-		closeMenu();
-		moveFieldDown( field._id );
+	const run = ( onClose, callback ) => () => {
+		onClose();
+		callback();
 	};
 
 	return (
@@ -65,43 +21,44 @@ const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, remove
 					( { onClose } ) => (
 						<>
 							<MenuGroup>
-								<MenuItem icon={ insertBefore } onClick={ actionCallback( onClose, 'addBefore' ) }>
+								<MenuItem icon={ insertBefore } onClick={ run( onClose, () => addField( 'before' ) ) }>
 									{ __( 'Add a field before', 'meta-box-builder' ) }
 								</MenuItem>
-								<MenuItem icon={ insertAfter } onClick={ actionCallback( onClose, 'addAfter' ) }>
+								<MenuItem icon={ insertAfter } onClick={ run( onClose, () => addField( 'after' ) ) }>
 									{ __( 'Add a field after', 'meta-box-builder' ) }
 								</MenuItem>
-								<MenuItem icon={ copy } onClick={ duplicate( onClose ) }>
+								<MenuItem icon={ copy } onClick={ run( onClose, duplicate ) }>
 									{ __( 'Duplicate', 'meta-box-builder' ) }
 								</MenuItem>
 							</MenuGroup>
 							{
 								field.type === 'group' && (
 									<MenuGroup>
-										<MenuItem icon={ insertBefore } onClick={ actionCallback( onClose, 'addSubFieldBefore' ) }>
+										<MenuItem icon={ insertBefore } onClick={ run( onClose, () => addField( 'subFieldBefore' ) ) }>
 											{ __( 'Add a sub-field at the beginning', 'meta-box-builder' ) }
 										</MenuItem>
-										<MenuItem icon={ insertAfter } onClick={ actionCallback( onClose, 'addSubFieldAfter' ) }>
+										<MenuItem icon={ insertAfter } onClick={ run( onClose, () => addField( 'subFieldAfter' ) ) }>
 											{ __( 'Add a sub-field at the end', 'meta-box-builder' ) }
 										</MenuItem>
 									</MenuGroup>
 								)
 							}
+							<ClipboardMenuItems field={ field } insertField={ insertField } indexOf={ indexOf } onClose={ onClose } />
 							{
 								canHaveConditionalLogic( field ) && (
 									<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
 								)
 							}
 							<MenuGroup>
-								<MenuItem icon={ arrowUp } onClick={ moveUp( onClose ) }>
+								<MenuItem icon={ arrowUp } onClick={ run( onClose, () => moveFieldUp( field._id ) ) }>
 									{ __( 'Move up', 'meta-box-builder' ) }
 								</MenuItem>
-								<MenuItem icon={ arrowDown } onClick={ moveDown( onClose ) }>
+								<MenuItem icon={ arrowDown } onClick={ run( onClose, () => moveFieldDown( field._id ) ) }>
 									{ __( 'Move down', 'meta-box-builder' ) }
 								</MenuItem>
 							</MenuGroup>
 							<MenuGroup>
-								<MenuItem isDestructive icon={ trash } onClick={ remove( onClose ) }>
+								<MenuItem isDestructive icon={ trash } onClick={ run( onClose, remove ) }>
 									{ __( 'Remove', 'meta-box-builder' ) }
 								</MenuItem>
 							</MenuGroup>
@@ -109,13 +66,7 @@ const Actions = ( { field, addFieldBefore, addFieldAfter, duplicateField, remove
 					)
 				}
 			</DropdownMenu>
-			{
-				isOpen && (
-					<Modal focusOnMount="firstContentElement" title={ __( 'Add a new field', 'meta-box-builder' ) } size="large" onRequestClose={ closeModal }>
-						<AddFieldContent addField={ action } onSelect={ closeModal } />
-					</Modal>
-				)
-			}
+			{ addFieldModal }
 		</div>
 	);
 };
