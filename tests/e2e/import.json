@@ -1,0 +1,11 @@
+{
+	"fields": [
+		{
+			"name": "Imported text",
+			"id": "e2e_imported_text",
+			"type": "text"
+		}
+	],
+	"id": "e2e-import",
+	"title": "E2E Import"
+}
