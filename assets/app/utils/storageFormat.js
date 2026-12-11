@@ -1,6 +1,6 @@
 // Keep this file dependency-free so it can be unit tested without WordPress externals.
 
-/** Object-choice field_type values that always store a serialized array. */
+// These field_type values always save an array.
 export const ARRAY_FIELD_TYPES = [ 'checkbox_list', 'checkbox_tree', 'select_tree' ];
 
 // These types save no meta value. The taxonomy field only sets post terms.
