@@ -11,7 +11,7 @@ const ObjectStd = ( { name, field, defaultValue, updateField, ...rest } ) => {
 		params: { name: object, s, post_types: field.post_type },
 	} );
 
-	const ids = String( defaultValue || '' ).split( ',' ).filter( Boolean );
+	const ids = String( defaultValue || '' ).split( ',' ).filter( Boolean ).map( Number );
 	const labels = field._std_label || [];
 
 	const onChange = items => {

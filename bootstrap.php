@@ -22,9 +22,8 @@ $fields_api = new RestApi\Fields( new Registry() );
 Helpers\FieldKeys::init( $fields_api );
 new RestApi\AllowedBlockListsController();
 
-if ( Helpers\Data::is_extension_active( 'meta-box-include-exclude' ) ) {
-	new RestApi\IncludeExclude();
-}
+new RestApi\IncludeExclude();
+
 if ( Helpers\Data::is_extension_active( 'meta-box-show-hide' ) ) {
 	new RestApi\ShowHide();
 }
