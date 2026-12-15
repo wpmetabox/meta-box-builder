@@ -1,10 +1,26 @@
+import { __, sprintf } from '@wordpress/i18n';
 import { useToggle } from '../hooks/useToggle';
+import { isStorageFormatDifferent } from '../utils/storageFormat';
 import DivRow from './DivRow';
 
-const Select = ( { componentId, name, options, defaultValue, onChange, placeholder, updateField, ...rest } ) => {
+const Select = ( { componentId, componentName, name, options, defaultValue, onChange, placeholder, updateField, field, ...rest } ) => {
 	const toggle = useToggle( componentId );
 
 	const handleChange = e => {
+		if (
+			componentName === 'type'
+			&& isStorageFormatDifferent( field, e.target.value )
+			&& ! confirm( sprintf(
+				/* translators: 1: current field type, 2: new field type */
+				__( 'Changing from "%1$s" to "%2$s" may make existing field values unreadable or appear empty, because these types store data in different formats. Existing data in the database is not deleted. Continue?', 'meta-box-builder' ),
+				field.type,
+				e.target.value
+			) )
+		) {
+			e.target.value = defaultValue;
+			return;
+		}
+
 		toggle();
 		onChange && onChange( e );
 		updateField( name, e.target.value );

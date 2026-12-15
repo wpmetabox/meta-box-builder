@@ -2,7 +2,7 @@ import { RawHTML, useCallback, useEffect, useRef } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { ReactSortable } from 'react-sortablejs';
 import useFieldTypes from "../../hooks/useFieldTypes";
-import getList from "../../list-functions";
+import getList, { createNewField } from "../../list-functions";
 import AddFieldButton from "./AddFieldButton";
 import Field from './Field';
 
@@ -66,7 +66,7 @@ const Fields = () => {
 		// Only handle when drag from the Add Field panel.
 		// We need to add a field manually at the given position.
 		if ( e.from.classList.contains( 'mb-add-field__list' ) ) {
-			fieldActions.addFieldAt( e.item.dataset.type, e.newDraggableIndex );
+			fieldActions.insertField( createNewField( e.item.dataset.type ), e.newDraggableIndex );
 		}
 	};
 

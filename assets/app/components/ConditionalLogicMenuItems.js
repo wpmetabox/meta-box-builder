@@ -1,7 +1,7 @@
 import { MenuGroup, MenuItem } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { copySmall, pages } from '@wordpress/icons';
-import { maybeArrayToObject, uniqid } from '../functions';
+import { maybeArrayToObject, remapFieldName, uniqid } from '../functions';
 import useAllFields from '../hooks/useAllFields';
 import useClipboard from '../hooks/useClipboard';
 import useSettings from '../hooks/useSettings';
@@ -30,24 +30,18 @@ const ConditionalLogicMenuItems = ( { field, updateField, onClose } ) => {
 
 	const pasteLogic = () => {
 		onClose();
-		const sourcePrefix = pasted.prefix || '';
-		const prefix = getPrefix() || '';
-		const fieldIds = pasted.fieldIds || [];
+		const remap = {
+			sourcePrefix: pasted.prefix || '',
+			prefix: getPrefix() || '',
+			fieldIds: pasted.fieldIds || [],
+		};
 		const next = { ...pasted.value };
 		const when = maybeArrayToObject( next.when, 'id' );
 
 		// New ids so uncontrolled inputs remount with the pasted values.
-		// Only source-group field IDs take a prefix, even when the ID already starts with the destination prefix.
-		const fieldName = name => {
-			if ( sourcePrefix ) {
-				const bare = name?.startsWith( sourcePrefix ) ? name.slice( sourcePrefix.length ) : '';
-				return bare && fieldIds.includes( bare ) ? `${ prefix }${ bare }` : name;
-			}
-			return fieldIds.includes( name ) ? `${ prefix }${ name }` : name;
-		};
 		next.when = Object.fromEntries( Object.values( when ).map( rule => {
 			const id = uniqid();
-			return [ id, { ...rule, id, name: fieldName( rule.name ) } ];
+			return [ id, { ...rule, id, name: remapFieldName( rule.name, remap ) } ];
 		} ) );
 
 		updateField( field._id, 'conditional_logic', next );

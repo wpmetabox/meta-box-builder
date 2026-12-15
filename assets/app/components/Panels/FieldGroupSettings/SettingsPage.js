@@ -3,6 +3,7 @@ import Toggle from "../../../controls/Toggle";
 import ToggleGroup from "../../../controls/ToggleGroup";
 import { ensureArray } from "../../../functions";
 import useSettings from "../../../hooks/useSettings";
+import Input from "../../../controls/Input";
 
 export default () => {
 	const { getSetting, updateSetting } = useSettings();
@@ -32,6 +33,15 @@ export default () => {
 			label={ __( 'Priority', 'meta-box-builder' ) }
 			options={ { high: __( 'High', 'meta-box-builder' ), low: __( 'Low', 'meta-box-builder' ) } }
 			defaultValue={ getSetting( 'priority', 'high' ) }
+			updateField={ updateSetting }
+		/>
+		<Input
+			componentId="settings-order"
+			name="order"
+			type="number"
+			label={ __( 'Order', 'meta-box-builder' ) }
+			tooltip={ __( 'Lower numbers appear first among field groups with the same priority. If a user has reordered boxes on the edit screen, their own order is used instead.', 'meta-box-builder' ) }
+			defaultValue={ getSetting( 'order', 0 ) }
 			updateField={ updateSetting }
 		/>
 		{

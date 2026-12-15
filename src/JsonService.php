@@ -34,6 +34,13 @@ class JsonService {
 	 */
 	private static $json_items = [];
 
+	/**
+	 * Writable Local JSON folders for the request.
+	 *
+	 * @var string[]
+	 */
+	private static array $paths = [];
+
 	private const DIFF_JSON_FLAGS    = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 	private const REGISTRATION_CACHE = 'mbb_json_registration';
 
@@ -123,6 +130,7 @@ class JsonService {
 		self::$signature    = null;
 		self::$registration = null;
 		self::$json_items   = [];
+		self::$paths        = [];
 		delete_option( self::REGISTRATION_CACHE );
 	}
 
@@ -400,12 +408,11 @@ class JsonService {
 	 * @return string[]
 	 */
 	public static function get_paths(): array {
-		static $paths = [];
-
-		if ( ! empty( $paths ) ) {
-			return $paths;
+		if ( ! empty( self::$paths ) ) {
+			return self::$paths;
 		}
 
+		$paths      = [];
 		$theme_path = get_stylesheet_directory();
 		if ( file_exists( "$theme_path/mb-json" ) ) {
 			$paths[] = "$theme_path/mb-json";
@@ -417,9 +424,9 @@ class JsonService {
 			$paths = [ $paths ];
 		}
 
-		$paths = array_filter( $paths, 'is_writable' );
+		self::$paths = array_filter( $paths, 'is_writable' );
 
-		return $paths;
+		return self::$paths;
 	}
 
 	public static function get_future_path( string $id, string $post_type = 'meta-box' ): string {

@@ -1,55 +1,21 @@
-import { DropdownMenu, Modal, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
-import { useState } from "@wordpress/element";
+import { DropdownMenu, Toolbar as T, ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { __ } from "@wordpress/i18n";
 import { arrowDown, arrowUp, copy, insertAfter, insertBefore, moreVertical, trash } from "@wordpress/icons";
-import getList from '../../list-functions';
-import AddFieldContent from '../AddFieldContent';
+import ClipboardMenuItems from '../ClipboardMenuItems';
 import ConditionalLogicMenuItems, { canHaveConditionalLogic } from '../ConditionalLogicMenuItems';
+import useFieldActions from '../../hooks/useFieldActions';
 
 const Toolbar = ( {
 	show,
 	field,
-	addFieldBefore,
-	addFieldAfter,
-	duplicateField,
+	insertField,
+	indexOf,
 	removeField,
 	moveFieldUp,
 	moveFieldDown,
 	updateField,
 } ) => {
-	const [ action, setAction ] = useState( () => () => {} );
-	const [ isOpen, setOpen ] = useState( false );
-	const openModal = () => setOpen( true );
-	const closeModal = () => setOpen( false );
-
-	const actionMap = {
-		addBefore: fieldType => addFieldBefore( field._id, fieldType ),
-		addAfter: fieldType => addFieldAfter( field._id, fieldType ),
-	};
-
-	if ( field.type === 'group' ) {
-		const { prependField, addField } = getList( field._id ).getState();
-		actionMap.addSubFieldBefore = fieldType => prependField( fieldType );
-		actionMap.addSubFieldAfter = fieldType => addField( fieldType );
-	}
-
-	const actionCallback = name => () => {
-		openModal();
-		setAction( () => actionMap[ name ] );
-	};
-
-	const remove = () => {
-		let message = __( 'Do you really want to remove this field? Removing this field does NOT remove its data in the database.', 'meta-box-builder' );
-		if ( MbbApp.extensions.aio ) {
-			message += ' ' + __( 'To remove the data from the database, please go to Meta Box > Tools.', 'meta-box-builder' );
-		}
-
-		if ( confirm( message ) ) {
-			removeField( field._id );
-		}
-	};
-
-	const duplicate = () => duplicateField( field._id );
+	const { addField, duplicate, remove, addFieldModal } = useFieldActions( { field, insertField, indexOf, removeField } );
 	const moveUp = () => moveFieldUp( field._id );
 	const moveDown = () => moveFieldDown( field._id );
 
@@ -62,8 +28,8 @@ const Toolbar = ( {
 						<ToolbarButton size="small" icon={ arrowDown } onClick={ moveDown } label={ __( 'Move down', 'meta-box-builder' ) } />
 					</ToolbarGroup>
 					<ToolbarGroup>
-						<ToolbarButton size="small" icon={ insertBefore } onClick={ actionCallback( 'addBefore' ) } label={ __( 'Add a field before', 'meta-box-builder' ) } />
-						<ToolbarButton size="small" icon={ insertAfter } onClick={ actionCallback( 'addAfter' ) } label={ __( 'Add a field after', 'meta-box-builder' ) } />
+						<ToolbarButton size="small" icon={ insertBefore } onClick={ () => addField( 'before' ) } label={ __( 'Add a field before', 'meta-box-builder' ) } />
+						<ToolbarButton size="small" icon={ insertAfter } onClick={ () => addField( 'after' ) } label={ __( 'Add a field after', 'meta-box-builder' ) } />
 						<ToolbarButton size="small" icon={ copy } onClick={ duplicate } label={ __( 'Duplicate', 'meta-box-builder' ) } />
 					</ToolbarGroup>
 					{
@@ -78,7 +44,7 @@ const Toolbar = ( {
 											<line x1="8" y1="2" x2="8" y2="8" />
 										</svg>
 									}
-									onClick={ actionCallback( 'addSubFieldBefore' ) }
+									onClick={ () => addField( 'subFieldBefore' ) }
 									label={ __( 'Add a sub-field at the beginning', 'meta-box-builder' ) }
 								/>
 								<ToolbarButton
@@ -90,7 +56,7 @@ const Toolbar = ( {
 											<line x1="8" y1="14" x2="8" y2="8" />
 										</svg>
 									}
-									onClick={ actionCallback( 'addSubFieldAfter' ) }
+									onClick={ () => addField( 'subFieldAfter' ) }
 									label={ __( 'Add a sub-field at the end', 'meta-box-builder' ) }
 								/>
 							</ToolbarGroup>
@@ -99,31 +65,27 @@ const Toolbar = ( {
 					<ToolbarGroup>
 						<ToolbarButton isDestructive size="small" icon={ trash } onClick={ remove } label={ __( 'Remove', 'meta-box-builder' ) } />
 					</ToolbarGroup>
-					{
-						canHaveConditionalLogic( field ) && (
-							<ToolbarGroup>
-								<DropdownMenu
-									icon={ moreVertical }
-									label={ __( 'Options', 'meta-box-builder' ) }
-									toggleProps={ { size: 'small' } }
-									popoverProps={ { variant: undefined } } // Use the default popover style, not the toolbar one.
-								>
-									{ ( { onClose } ) => (
+					<ToolbarGroup>
+						<DropdownMenu
+							icon={ moreVertical }
+							label={ __( 'Options', 'meta-box-builder' ) }
+							toggleProps={ { size: 'small' } }
+							popoverProps={ { variant: undefined } } // Use the default popover style, not the toolbar one.
+						>
+							{ ( { onClose } ) => (
+								<>
+									<ClipboardMenuItems field={ field } insertField={ insertField } indexOf={ indexOf } onClose={ onClose } />
+									{
+										canHaveConditionalLogic( field ) &&
 										<ConditionalLogicMenuItems field={ field } updateField={ updateField } onClose={ onClose } />
-									) }
-								</DropdownMenu>
-							</ToolbarGroup>
-						)
-					}
+									}
+								</>
+							) }
+						</DropdownMenu>
+					</ToolbarGroup>
 				</T>
 			</div>
-			{
-				isOpen && (
-					<Modal focusOnMount="firstContentElement" title={ __( 'Add a new field', 'meta-box-builder' ) } size="large" onRequestClose={ closeModal }>
-						<AddFieldContent addField={ action } onSelect={ closeModal } />
-					</Modal>
-				)
-			}
+			{ addFieldModal }
 		</>
 	);
 };

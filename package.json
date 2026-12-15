@@ -5,7 +5,8 @@
     "css:watch": "sass --no-source-map --style=compressed -w assets/sass/style.scss assets/css/style.css",
     "js": "wp-scripts build",
     "build": "pnpm run css && pnpm run js",
-    "start": "wp-scripts start"
+    "start": "wp-scripts start",
+    "test": "wp-scripts test-unit-js"
   },
   "devDependencies": {
     "@svgr/webpack": "^8.1.0",
