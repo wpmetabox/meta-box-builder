@@ -85,6 +85,12 @@ const getControlSettings = control => {
 	if ( control.name === 'ItemTitle' ) {
 		return [ 'item_title', 'model' ];
 	}
+	if ( control.name === 'ObjectStd' ) {
+		return [ 'std', '_std_label', 'type', 'post_type', 'taxonomy', 'multiple', 'field_type' ];
+	}
+	if ( control.setting === 'type' ) {
+		return [ 'type', 'multiple', 'field_type' ];
+	}
 
 	return [ control.setting ];
 };

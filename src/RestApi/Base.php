@@ -81,7 +81,7 @@ class Base {
 			'type'       => 'taxonomy',
 			'clone'      => false,
 			'query_args' => [
-				'taxonomy'   => $taxonomy,
+				'taxonomy'   => Arr::from_csv( $taxonomy ),
 				'name__like' => $s,
 				'orderby'    => 'name',
 				'number'     => 10,
