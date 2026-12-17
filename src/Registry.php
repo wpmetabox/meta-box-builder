@@ -59,10 +59,7 @@ class Registry {
 				'tooltip'     => __( 'Must be unique, will be used as the key when saving to the database', 'meta-box-builder' ),
 				'description' => __( 'Use only lowercase letters, numbers, underscores (and be careful dashes).', 'meta-box-builder' ),
 			] ),
-			'std_object' => Control::ObjectStd( 'std', [
-				'label'       => __( 'Default value', 'meta-box-builder' ),
-				'description' => __( 'Search and select default items.', 'meta-box-builder' ),
-			] ),
+			'std_object' => Control::ObjectStd( 'std', __( 'Default value', 'meta-box-builder' ) ),
 
 			// Appearance
 			Control::Input( 'label_description', [

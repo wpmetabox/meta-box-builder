@@ -4,7 +4,7 @@ import { fetcher } from '../hooks/useFetch';
 
 const ObjectStd = ( { name, field, defaultValue, updateField, ...rest } ) => {
 	const isMulti = !! field.multiple || [ 'checkbox_list', 'checkbox_tree', 'select_tree' ].includes( field.field_type );
-	const object = { post: 'ID', user: 'user_id' }[ field.type ] || [ field.taxonomy ].flat().join( ',' );
+	const object = { post: 'ID', user: 'user_id' }[ field.type ] || [ field.taxonomy ].flat().filter( Boolean ).join( ',' ) || 'category';
 
 	const loadOptions = s => fetcher( {
 		api: 'include-exclude',
