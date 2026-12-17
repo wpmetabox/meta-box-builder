@@ -30,6 +30,7 @@ class Field extends Base {
 			->unparse_datalist()
 			->unparse_choice_options()
 			->unparse_choice_std()
+			->unparse_object_std()
 			->unparse_clone()
 			->unparse_array_attributes( 'options' )
 			->unparse_array_attributes( 'js_options' )
@@ -91,6 +92,23 @@ class Field extends Base {
 		}
 
 		$this->std = is_array( $this->std ) ? implode( "\r\n", $this->std ) : $this->std;
+
+		return $this;
+	}
+
+	private function unparse_object_std(): self {
+		if ( ! in_array( $this->type, [ 'post', 'taxonomy', 'taxonomy_advanced', 'user', 'model' ], true ) ) {
+			return $this;
+		}
+
+		$is_multiple = ! empty( $this->multiple )
+			|| in_array( $this->field_type ?? '', [ 'checkbox_list', 'checkbox_tree', 'select_tree' ], true );
+
+		if ( ! $is_multiple || ! is_array( $this->std ) ) {
+			return $this;
+		}
+
+		$this->std = implode( ',', $this->std );
 
 		return $this;
 	}
