@@ -3,7 +3,7 @@
  * Plugin Name:       MBB Parser
  * Plugin URI:        https://metabox.io
  * Description:       Parses meta box settings from JSON.
- * Version:           2.1.9
+ * Version:           2.1.10
  * Requires at least: 6.7
  * Requires PHP:      7.4
  * Author:            MetaBox.io

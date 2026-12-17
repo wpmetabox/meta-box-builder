@@ -203,8 +203,9 @@ class Field extends Base {
 		}
 
 		// Multiple.
-		if ( is_string( $this->std ) && $this->std ) {
-			$this->std = preg_split( '/\r\n|\r|\n/', $this->std );
+		// Scalar: parse_numeric_values() may have turned "1" into 1.
+		if ( is_scalar( $this->std ) && $this->std !== '' ) {
+			$this->std = preg_split( '/\r\n|\r|\n/', (string) $this->std );
 		} elseif ( ! is_array( $this->std ) ) {
 			$this->std = [];
 		}

@@ -104,24 +104,24 @@
         },
         {
             "name": "wpmetabox/mbb-parser",
-            "version": "2.1.9",
-            "version_normalized": "2.1.9.0",
+            "version": "2.1.10",
+            "version_normalized": "2.1.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wpmetabox/mbb-parser.git",
-                "reference": "4f8ef29a4c7c4958dbefcf0f9dd18b245723f4cf"
+                "reference": "04745f373ce6807c5f80e954bf25691d21433441"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wpmetabox/mbb-parser/zipball/4f8ef29a4c7c4958dbefcf0f9dd18b245723f4cf",
-                "reference": "4f8ef29a4c7c4958dbefcf0f9dd18b245723f4cf",
+                "url": "https://api.github.com/repos/wpmetabox/mbb-parser/zipball/04745f373ce6807c5f80e954bf25691d21433441",
+                "reference": "04745f373ce6807c5f80e954bf25691d21433441",
                 "shasum": ""
             },
             "require": {
                 "wpmetabox/kit-phpencoder": "^2.4.3",
                 "wpmetabox/support": "^1"
             },
-            "time": "2026-12-17T02:16:10+00:00",
+            "time": "2026-12-17T02:33:34+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -136,7 +136,7 @@
             "description": "Parse meta box settings from JSON",
             "support": {
                 "issues": "https://github.com/wpmetabox/mbb-parser/issues",
-                "source": "https://github.com/wpmetabox/mbb-parser/tree/2.1.9"
+                "source": "https://github.com/wpmetabox/mbb-parser/tree/2.1.10"
             },
             "install-path": "../wpmetabox/mbb-parser"
         },
