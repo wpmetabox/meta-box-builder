@@ -104,16 +104,16 @@
         },
         {
             "name": "wpmetabox/mbb-parser",
-            "version": "2.1.8",
+            "version": "2.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wpmetabox/mbb-parser.git",
-                "reference": "4d89f6d7ddf48258a09f6cbe7db1103e812d7fff"
+                "reference": "04745f373ce6807c5f80e954bf25691d21433441"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wpmetabox/mbb-parser/zipball/4d89f6d7ddf48258a09f6cbe7db1103e812d7fff",
-                "reference": "4d89f6d7ddf48258a09f6cbe7db1103e812d7fff",
+                "url": "https://api.github.com/repos/wpmetabox/mbb-parser/zipball/04745f373ce6807c5f80e954bf25691d21433441",
+                "reference": "04745f373ce6807c5f80e954bf25691d21433441",
                 "shasum": ""
             },
             "require": {
@@ -133,9 +133,9 @@
             "description": "Parse meta box settings from JSON",
             "support": {
                 "issues": "https://github.com/wpmetabox/mbb-parser/issues",
-                "source": "https://github.com/wpmetabox/mbb-parser/tree/2.1.8"
+                "source": "https://github.com/wpmetabox/mbb-parser/tree/2.1.10"
             },
-            "time": "2026-11-28T12:00:54+00:00"
+            "time": "2026-12-17T02:33:34+00:00"
         },
         {
             "name": "wpmetabox/support",

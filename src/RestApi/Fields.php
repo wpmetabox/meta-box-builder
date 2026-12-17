@@ -60,7 +60,7 @@ class Fields extends Base {
 				'category'    => 'advanced',
 				'controls'    => array_merge(
 					[ 'clone_settings' ],
-					array_merge( $general_tab, [ 'options' ] ),
+					array_merge( $general_tab, [ 'options', 'std_checkbox_list' ] ),
 					[ 'label_description', 'desc' ],
 					$validation_tab,
 					$advanced_tab
@@ -423,7 +423,7 @@ class Fields extends Base {
 				'category'    => 'wordpress',
 				'controls'    => array_merge(
 					[ 'required', 'clone_settings' ],
-					array_merge( $general_tab, [ 'post_type', 'field_type', 'add_new', 'multiple', 'parent', 'query_args' ] ),
+					array_merge( $general_tab, [ 'post_type', 'field_type', 'add_new', 'multiple', 'parent', 'query_args', 'std_object' ] ),
 					[ 'select_all_none', 'label_description', 'desc', 'placeholder' ],
 					$validation_tab,
 					$advanced_tab
@@ -531,7 +531,7 @@ class Fields extends Base {
 				'category'    => 'wordpress',
 				'controls'    => array_merge(
 					[ 'required' ],
-					array_merge( $general_tab, [ 'taxonomy', 'field_type', 'add_new', 'remove_default', 'multiple', 'query_args' ] ),
+					array_merge( $general_tab, [ 'taxonomy', 'field_type', 'add_new', 'remove_default', 'multiple', 'query_args', 'std_object' ] ),
 					[ 'select_all_none', 'label_description', 'desc', 'placeholder' ],
 					$validation_tab,
 					$advanced_tab
@@ -543,7 +543,7 @@ class Fields extends Base {
 				'category'    => 'wordpress',
 				'controls'    => array_merge(
 					[ 'required', 'clone_settings' ],
-					array_merge( $general_tab, [ 'taxonomy', 'field_type', 'add_new', 'remove_default', 'multiple', 'query_args' ] ),
+					array_merge( $general_tab, [ 'taxonomy', 'field_type', 'add_new', 'remove_default', 'multiple', 'query_args', 'std_object' ] ),
 					[ 'select_all_none', 'label_description', 'desc', 'placeholder' ],
 					$validation_tab,
 					$advanced_tab
@@ -603,7 +603,7 @@ class Fields extends Base {
 				'category'    => 'wordpress',
 				'controls'    => array_merge(
 					[ 'required', 'clone_settings' ],
-					array_merge( $general_tab, [ 'field_type', 'add_new', 'multiple', 'query_args' ] ),
+					array_merge( $general_tab, [ 'field_type', 'add_new', 'multiple', 'query_args', 'std_object' ] ),
 					[ 'select_all_none', 'label_description', 'desc', 'placeholder' ],
 					$validation_tab,
 					$advanced_tab

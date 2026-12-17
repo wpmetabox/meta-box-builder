@@ -66,6 +66,8 @@ class Field extends Base {
 		// Remove unique ID used for tracking in JS.
 		unset( $this->_id );
 
+		unset( $this->_std_label );
+
 		// Remove default fields.
 		$this
 			->remove_default( 'save_field', true )
@@ -77,6 +79,7 @@ class Field extends Base {
 			->parse_object_field()
 			->parse_choice_options()
 			->parse_choice_std()
+			->parse_object_std()
 			->parse_clone()
 			->parse_array_attributes( 'options' )
 			->parse_array_attributes( 'js_options' )
@@ -200,13 +203,31 @@ class Field extends Base {
 		}
 
 		// Multiple.
-		if ( is_string( $this->std ) && $this->std ) {
-			$this->std = preg_split( '/\r\n|\r|\n/', $this->std );
+		// Scalar: parse_numeric_values() may have turned "1" into 1.
+		if ( is_scalar( $this->std ) && $this->std !== '' ) {
+			$this->std = preg_split( '/\r\n|\r|\n/', (string) $this->std );
 		} elseif ( ! is_array( $this->std ) ) {
 			$this->std = [];
 		}
 
 		if ( empty( $this->std ) ) {
+			unset( $this->std );
+		}
+
+		return $this;
+	}
+
+	private function parse_object_std(): self {
+		if ( ! in_array( $this->type, [ 'post', 'taxonomy', 'taxonomy_advanced', 'user', 'model' ], true ) ) {
+			return $this;
+		}
+
+		$is_multiple = ! empty( $this->multiple )
+			|| in_array( $this->field_type ?? '', [ 'checkbox_list', 'checkbox_tree', 'select_tree' ], true );
+
+		if ( $is_multiple ) {
+			$this->std = array_values( array_filter( wp_parse_id_list( $this->std ?? '' ) ) );
+		} elseif ( ! is_numeric( $this->std ) ) {
 			unset( $this->std );
 		}
 
