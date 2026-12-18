@@ -5,9 +5,11 @@ import { inside, ucwords } from "../../functions";
 import useActiveField from "../../hooks/useActiveField";
 import useColumns from "../../hooks/useColumns";
 import { useFetch } from "../../hooks/useFetch";
+import useFieldActions from "../../hooks/useFieldActions";
 import useFieldTypes from "../../hooks/useFieldTypes";
 import useNavPanel from "../../hooks/useNavPanel";
 import Base from "./FieldTypePreview/Base";
+import ExtensionNotice from "./ExtensionNotice";
 import Toolbar from "./Toolbar";
 
 const isClickedOnAField = e => inside( e.target, '.mb-field' ) && !inside( e.target, '.mb-toolbar' ) && !inside( e.target, '[contentEditable]' );
@@ -95,11 +97,29 @@ const HtmlPreview = ( { field } ) => {
 	return <div dangerouslySetInnerHTML={ { __html: data } } />;
 };
 
-const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
-	let { fieldTypes } = useFieldTypes();
-	fieldTypes = Object.fromEntries(
-		Object.entries( fieldTypes ).filter( ( [ type, field ] ) => !field.disabled )
+const UnavailableField = ( { field, typeInfo, isActive, onSelect, ...actions } ) => {
+	const { remove } = useFieldActions( { field, ...actions } );
+
+	return (
+		<div className="mb-field-wrapper">
+			<div
+				className={ `mb-field mb-field--unavailable ${ isActive ? 'mb-field--active' : '' }` }
+				id={ `mb-field-${ field._id }` }
+				onClick={ onSelect }
+			>
+				<div className="mb-field__label">{ field.name }</div>
+				<span className="mb-field__id">{ field.id }</span>
+				<button type="button" className="button-link button-link-delete" onClick={ e => { e.stopPropagation(); remove(); } }>
+					{ __( 'Remove', 'meta-box-builder' ) }
+				</button>
+				<ExtensionNotice field={ field } typeInfo={ typeInfo } />
+			</div>
+		</div>
 	);
+};
+
+const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
+	const { fieldTypes } = useFieldTypes();
 
 	const field = normalize( f );
 
@@ -164,9 +184,23 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 		document.addEventListener( 'mouseup', handleMouseUp );
 	}, [ field.columns, update ] );
 
+	const typeInfo = fieldTypes[ field.type ];
+	const available = typeInfo && ! typeInfo.disabled;
+	if ( field.type && ! available ) {
+		return (
+			<UnavailableField
+				field={ field }
+				typeInfo={ typeInfo }
+				isActive={ isActive }
+				onSelect={ toggleSettings }
+				{ ...fieldActions }
+			/>
+		);
+	}
+
 	const FieldType = builtInFieldTypes.includes( field.type ) ? getLazyFieldType( field.type ) : null;
 
-	return field.type && fieldTypes.hasOwnProperty( field.type ) && (
+	return field.type && (
 		<div className={ `
 			mb-field-wrapper
 			${ MbbApp.extensions.columns && hasCustomColumns ? `mb-field-wrapper--columns mb-field-wrapper--columns-${ field.columns || 12 }` : '' }

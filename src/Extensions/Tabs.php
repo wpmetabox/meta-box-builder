@@ -19,10 +19,12 @@ class Tabs {
 
 	public function add_field_type( array $field_types ): array {
 		$field_types['tab'] = [
-			'title'    => __( 'Tab', 'meta-box-builder' ),
-			'category' => 'layout',
-			'disabled' => ! Data::is_extension_active( 'meta-box-tabs' ),
-			'controls' => [
+			'title'          => __( 'Tab', 'meta-box-builder' ),
+			'category'       => 'layout',
+			'disabled'       => ! Data::is_extension_active( 'meta-box-tabs' ),
+			'disabled_label' => __( 'MB Tabs', 'meta-box-builder' ),
+			'disabled_url'   => Data::extension_url( 'meta-box-tabs/meta-box-tabs.php', 'https://metabox.io/plugins/meta-box-tabs/' ),
+			'controls'       => [
 				'type',
 				Control::Name( 'name', [
 					'required' => true,

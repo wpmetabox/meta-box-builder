@@ -16,10 +16,12 @@ class Group {
 
 	public function add_field_type( array $field_types ): array {
 		$field_types['group'] = [
-			'title'    => __( 'Group', 'meta-box-builder' ),
-			'category' => 'layout',
-			'disabled' => ! Data::is_extension_active( 'meta-box-group' ),
-			'controls' => [
+			'title'          => __( 'Group', 'meta-box-builder' ),
+			'category'       => 'layout',
+			'disabled'       => ! Data::is_extension_active( 'meta-box-group' ),
+			'disabled_label' => __( 'MB Group', 'meta-box-builder' ),
+			'disabled_url'   => Data::extension_url( 'meta-box-group/meta-box-group.php', 'https://metabox.io/plugins/meta-box-group/' ),
+			'controls'       => [
 				'type',
 				'name',
 				'id',

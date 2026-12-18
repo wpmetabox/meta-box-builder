@@ -1,26 +1,22 @@
-import { memo } from "@wordpress/element";
+import { createPortal, memo } from "@wordpress/element";
 import { isEqual } from 'lodash';
 import useActiveField from "../../hooks/useActiveField";
+import useFieldSettingsPanel from "../../hooks/useFieldSettingsPanel";
 import useFieldTypes from "../../hooks/useFieldTypes";
 import getList from "../../list-functions";
+import ExtensionNotice from "./ExtensionNotice";
 import Panel from "../Panels/FieldSettings/Panel";
 
 const FieldSettings = ( { field, parent, updateField } ) => {
 	const isActive = useActiveField( state => state.fieldId === field._id );
-	let { fieldTypes } = useFieldTypes();
-	fieldTypes = Object.fromEntries(
-		Object.entries( fieldTypes ).filter( ( [ type, field ] ) => !field.disabled )
-	);
+	const { fieldTypes } = useFieldTypes();
+	const { portalElement } = useFieldSettingsPanel();
 
 	// Safe fallback to 'text' for not-recommended HTML5 field types.
 	const ignore = [ 'datetime-local', 'month', 'tel', 'week' ];
 	const type = ignore.includes( field.type ) ? 'text' : field.type;
-
-	if ( !type || !fieldTypes.hasOwnProperty( type ) ) {
-		return;
-	}
-
-	const controls = [ ...fieldTypes[ type ].controls ];
+	const typeInfo = fieldTypes[ type ];
+	const available = type && typeInfo && ! typeInfo.disabled;
 
 	const update = ( key, value ) => {
 		if ( key.includes( '[' ) ) {
@@ -34,10 +30,17 @@ const FieldSettings = ( { field, parent, updateField } ) => {
 	return (
 		<>
 			{
-				// Render field settings only when the field is active.
-				isActive &&
+				isActive && ! available && portalElement && createPortal(
+					<div className="mb-field-settings">
+						<ExtensionNotice field={ field } typeInfo={ typeInfo } />
+					</div>,
+					portalElement
+				)
+			}
+			{
+				isActive && available &&
 				<Panel
-					controls={ controls }
+					controls={ [ ...typeInfo.controls ] }
 					field={ field }
 					parent={ parent }
 					updateField={ update }
