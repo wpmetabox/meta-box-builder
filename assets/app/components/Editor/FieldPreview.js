@@ -8,6 +8,7 @@ import { useFetch } from "../../hooks/useFetch";
 import useFieldTypes from "../../hooks/useFieldTypes";
 import useNavPanel from "../../hooks/useNavPanel";
 import Base from "./FieldTypePreview/Base";
+import ExtensionNotice from "./ExtensionNotice";
 import Toolbar from "./Toolbar";
 
 const isClickedOnAField = e => inside( e.target, '.mb-field' ) && !inside( e.target, '.mb-toolbar' ) && !inside( e.target, '[contentEditable]' );
@@ -96,10 +97,7 @@ const HtmlPreview = ( { field } ) => {
 };
 
 const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
-	let { fieldTypes } = useFieldTypes();
-	fieldTypes = Object.fromEntries(
-		Object.entries( fieldTypes ).filter( ( [ type, field ] ) => !field.disabled )
-	);
+	const { fieldTypes } = useFieldTypes();
 
 	const field = normalize( f );
 
@@ -164,9 +162,11 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 		document.addEventListener( 'mouseup', handleMouseUp );
 	}, [ field.columns, update ] );
 
-	const FieldType = builtInFieldTypes.includes( field.type ) ? getLazyFieldType( field.type ) : null;
+	const typeInfo = fieldTypes[ field.type ];
+	const available = typeInfo && ! typeInfo.disabled;
+	const FieldType = available && builtInFieldTypes.includes( field.type ) && getLazyFieldType( field.type );
 
-	return field.type && fieldTypes.hasOwnProperty( field.type ) && (
+	return field.type && (
 		<div className={ `
 			mb-field-wrapper
 			${ MbbApp.extensions.columns && hasCustomColumns ? `mb-field-wrapper--columns mb-field-wrapper--columns-${ field.columns || 12 }` : '' }
@@ -192,9 +192,11 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 					)
 				}
 				<Base field={ field } { ...fieldActions } updateField={ update }>
-					<Suspense fallback={ null }>
-						{ FieldType ? <FieldType field={ field } parent={ parent } updateField={ update } /> : <HtmlPreview field={ field } /> }
-					</Suspense>
+					{
+						available
+							? <Suspense fallback={ null }>{ FieldType ? <FieldType field={ field } parent={ parent } updateField={ update } /> : <HtmlPreview field={ field } /> }</Suspense>
+							: <ExtensionNotice field={ field } typeInfo={ typeInfo } />
+					}
 				</Base>
 			</div>
 		</div>

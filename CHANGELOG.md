@@ -1,5 +1,6 @@
 ### Unreleased
 
+- Show a notice with a link to activate the extension when a field group uses a field whose extension is turned off
 - Fix PHP errors for cloneable fields in the builder, caused by unneeded preview requests for fields that already have a native preview
 
 ### 5.8.0 - 2026-12-08
