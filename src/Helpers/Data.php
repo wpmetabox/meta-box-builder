@@ -270,10 +270,15 @@ class Data {
 			return admin_url( 'admin.php?page=meta-box-aio' );
 		}
 
-		if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) ) {
-			return wp_nonce_url(
-				admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ),
-				'activate-plugin_' . $plugin_file
+		if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) && current_user_can( 'activate_plugins' ) ) {
+			// wp_nonce_url() escapes & for HTML. The builder puts this URL in a React href, which needs a plain URL.
+			return html_entity_decode(
+				wp_nonce_url(
+					admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ),
+					'activate-plugin_' . $plugin_file
+				),
+				ENT_QUOTES,
+				'UTF-8'
 			);
 		}
 
