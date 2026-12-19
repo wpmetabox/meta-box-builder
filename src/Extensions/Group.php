@@ -19,6 +19,7 @@ class Group {
 			'title'          => __( 'Group', 'meta-box-builder' ),
 			'category'       => 'layout',
 			'disabled'       => ! Data::is_extension_active( 'meta-box-group' ),
+			'disabled_text'  => __( 'This field type requires the MB Group extension.', 'meta-box-builder' ),
 			'disabled_label' => __( 'MB Group', 'meta-box-builder' ),
 			'disabled_url'   => Data::extension_url( 'meta-box-group/meta-box-group.php', 'https://metabox.io/plugins/meta-box-group/' ),
 			'controls'       => [

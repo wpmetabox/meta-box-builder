@@ -22,6 +22,7 @@ class Tabs {
 			'title'          => __( 'Tab', 'meta-box-builder' ),
 			'category'       => 'layout',
 			'disabled'       => ! Data::is_extension_active( 'meta-box-tabs' ),
+			'disabled_text'  => __( 'This field type requires the MB Tabs extension.', 'meta-box-builder' ),
 			'disabled_label' => __( 'MB Tabs', 'meta-box-builder' ),
 			'disabled_url'   => Data::extension_url( 'meta-box-tabs/meta-box-tabs.php', 'https://metabox.io/plugins/meta-box-tabs/' ),
 			'controls'       => [

@@ -262,7 +262,9 @@ class Data {
 		return false;
 	}
 
-	// AIO uses the Extensions screen. A standalone plugin uses its activate link, or its product page when it is not installed.
+	/**
+	 * AIO uses the Extensions screen. A standalone plugin uses its activate link, or its product page when it is not installed.
+	 */
 	public static function extension_url( string $plugin_file, string $plugin_uri ): string {
 		if ( defined( 'META_BOX_AIO_DIR' ) ) {
 			return admin_url( 'admin.php?page=meta-box-aio' );

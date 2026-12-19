@@ -29,14 +29,6 @@
 		z-index: 2; // Make sure the outline show above the group title (which has z-index: 1)
 	}
 
-	&--unavailable {
-		cursor: pointer;
-
-		.button-link-delete {
-			margin-top: 8px;
-		}
-	}
-
 	&__label {
 		overflow-wrap: anywhere;
 	}
