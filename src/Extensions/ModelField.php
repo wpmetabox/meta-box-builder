@@ -20,6 +20,7 @@ class ModelField {
 			'disabled'       => ! Data::is_extension_active( 'mb-custom-table' ),
 			'disabled_text'  => __( 'This field type requires the MB Custom Table extension.', 'meta-box-builder' ),
 			'disabled_label' => __( 'MB Custom Table', 'meta-box-builder' ),
+			'disabled_url'   => Data::extension_url( 'mb-custom-table/mb-custom-table.php', 'https://metabox.io/plugins/mb-custom-table/' ),
 			'description'    => __( 'For selecting items from a custom model', 'meta-box-builder' ),
 			'controls'       => [
 				'required',

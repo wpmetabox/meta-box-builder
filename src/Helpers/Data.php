@@ -262,6 +262,25 @@ class Data {
 		return false;
 	}
 
+	/**
+	 * AIO uses the Extensions screen. A standalone plugin uses its activate link, or its product page when it is not installed.
+	 */
+	public static function extension_url( string $plugin_file, string $plugin_uri ): string {
+		if ( defined( 'META_BOX_AIO_DIR' ) ) {
+			return admin_url( 'admin.php?page=meta-box-aio' );
+		}
+
+		if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) && current_user_can( 'activate_plugins' ) ) {
+			return add_query_arg( [
+				'action'   => 'activate',
+				'plugin'   => rawurlencode( $plugin_file ),
+				'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $plugin_file ),
+			], admin_url( 'plugins.php' ) );
+		}
+
+		return $plugin_uri;
+	}
+
 	public static function tooltip( $content ) {
 		return '<button type="button" class="mbb-tooltip" data-tippy-content="' . esc_attr( $content ) . '"><span class="dashicons dashicons-editor-help"></span></button>';
 	}
