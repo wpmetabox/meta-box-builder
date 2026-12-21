@@ -174,7 +174,7 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 			<div
 				className={ `
 					mb-field
-					mb-field--${ field.type }
+					${ available ? `mb-field--${ field.type }` : '' }
 					${ isActive ? 'mb-field--active' : '' }
 					${ resizing ? 'mb-field--resizing' : '' }
 				` }
@@ -191,13 +191,17 @@ const FieldPreview = ( { field: f, parent = '', ...fieldActions } ) => {
 						/>
 					)
 				}
-				<Base field={ field } { ...fieldActions } updateField={ update }>
-					{
-						available
-							? <Suspense fallback={ null }>{ FieldType ? <FieldType field={ field } parent={ parent } updateField={ update } /> : <HtmlPreview field={ field } /> }</Suspense>
-							: <ExtensionNotice field={ field } typeInfo={ typeInfo } />
-					}
-				</Base>
+				{
+					available
+						? (
+							<Base field={ field } { ...fieldActions } updateField={ update }>
+								<Suspense fallback={ null }>
+									{ FieldType ? <FieldType field={ field } parent={ parent } updateField={ update } /> : <HtmlPreview field={ field } /> }
+								</Suspense>
+							</Base>
+						)
+						: <ExtensionNotice field={ field } typeInfo={ typeInfo } />
+				}
 			</div>
 		</div>
 	);

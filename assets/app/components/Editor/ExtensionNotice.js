@@ -1,3 +1,4 @@
+import { Notice } from '@wordpress/components';
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -29,8 +30,9 @@ const extensionMessage = typeInfo => {
 };
 
 const ExtensionNotice = ( { field, typeInfo } ) => (
-	<p className="mb-extension-notice">
-		{
+	<Notice status="warning" isDismissible={ false } className="mb-extension-notice">
+		<strong>{ field.name || field.id }</strong>
+		<p>{
 			typeInfo?.disabled
 				? extensionMessage( typeInfo )
 				: sprintf(
@@ -38,8 +40,8 @@ const ExtensionNotice = ( { field, typeInfo } ) => (
 					__( 'Field type %s is not registered. Please activate the plugin or extension that provides it.', 'meta-box-builder' ),
 					field.type
 				)
-		}
-	</p>
+		}</p>
+	</Notice>
 );
 
 export default ExtensionNotice;

@@ -165,11 +165,10 @@
 	}
 }
 
-.mb-extension-notice {
-	margin: 12px 0 0;
+.mb-extension-notice p {
+	margin: 4px 0 0;
 }
 
-.mb-field .rwmb-input .mb-extension-notice a {
-	pointer-events: auto;
-	user-select: auto;
+.mb-field-settings > .mb-extension-notice {
+	margin: 16px;
 }
