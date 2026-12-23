@@ -1,5 +1,4 @@
 import { memo } from "@wordpress/element";
-import { isEqual } from 'lodash';
 import FieldPreview from "./FieldPreview";
 import FieldSettings from './FieldSettings';
 
@@ -14,5 +13,5 @@ export default memo( Field, ( prev, next ) => {
 	delete prev.field.fields;
 	delete next.field.fields;
 
-	return prev.parent === next.parent && isEqual( prev.field, next.field );
+	return prev.parent === next.parent && JSON.stringify( prev.field ) === JSON.stringify( next.field );
 } );

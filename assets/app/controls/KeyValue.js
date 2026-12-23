@@ -44,14 +44,11 @@ const KeyValue = ( {
 		}
 	} );
 
-	// ReactSortable calls setList on mount and adds meta props (chosen, selected) to items.
-	// Rebuild from `items` by id to keep stored data unchanged, and skip if order is the same.
 	const reorder = newList => {
-		const newIds = newList.map( item => item.id );
-		if ( newIds.length === list.length && newIds.every( ( id, i ) => id === list[ i ].id ) ) {
-			return;
+		const ids = newList.map( item => item.id );
+		if ( ids.join() !== list.map( item => item.id ).join() ) {
+			updateField( name, Object.fromEntries( ids.map( id => [ id, items[ id ] ] ) ) );
 		}
-		updateField( name, Object.fromEntries( newIds.map( id => [ id, items[ id ] ] ) ) );
 	};
 
 	return (
