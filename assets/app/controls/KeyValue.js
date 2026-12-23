@@ -1,6 +1,7 @@
 import { Button } from "@wordpress/components";
 import { RawHTML, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
+import { ReactSortable } from 'react-sortablejs';
 import { maybeArrayToObject, uniqid } from "../functions";
 import DivRow from './DivRow';
 import FieldInserter from './FieldInserter';
@@ -18,6 +19,7 @@ const KeyValue = ( {
 	...rest
 } ) => {
 	const items = maybeArrayToObject( defaultValue, 'id' );
+	const list = Object.values( items || {} );
 
 	const add = () => {
 		const newItem = { key: '', value: '', id: uniqid() };
@@ -42,24 +44,38 @@ const KeyValue = ( {
 		}
 	} );
 
+	const reorder = newList => {
+		const ids = newList.map( item => item.id );
+		if ( ids.join() !== list.map( item => item.id ).join() ) {
+			updateField( name, Object.fromEntries( ids.map( id => [ id, items[ id ] ] ) ) );
+		}
+	};
+
 	return (
 		<DivRow className={ className } { ...rest }>
 			{ description && <RawHTML className="og-description">{ description }</RawHTML> }
-			{
-				Object.values( items || {} ).map( item => (
-					<Item
-						key={ item.id }
-						item={ item }
-						remove={ remove }
-						keysList={ keys }
-						values={ `${ name }-values` }
-						valuesList={ values }
-						keyPlaceholder={ keyPlaceholder }
-						valuePlaceholder={ valuePlaceholder }
-						updateItem={ updateItem }
-					/>
-				) )
-			}
+			<ReactSortable
+				list={ list }
+				setList={ reorder }
+				handle=".og-field-column--drag"
+				animation={ 200 }
+			>
+				{
+					list.map( item => (
+						<Item
+							key={ item.id }
+							item={ item }
+							remove={ remove }
+							keysList={ keys }
+							values={ `${ name }-values` }
+							valuesList={ values }
+							keyPlaceholder={ keyPlaceholder }
+							valuePlaceholder={ valuePlaceholder }
+							updateItem={ updateItem }
+						/>
+					) )
+				}
+			</ReactSortable>
 			<Button variant="secondary" size="compact" onClick={ add } text={ __( '+ Add New', 'meta-box-builder' ) } />
 		</DivRow>
 	);
@@ -83,6 +99,12 @@ const Item = ( { keysList, valuesList, item, remove, keyPlaceholder, valuePlaceh
 
 	return (
 		<div className="og-attribute mb-ruleset__rule">
+			<span
+				className="og-field-column--drag dashicons dashicons-menu"
+				style={ { cursor: 'move' } }
+				title={ __( 'Drag to reorder', 'meta-box-builder' ) }
+				aria-label={ __( 'Drag to reorder', 'meta-box-builder' ) }
+			/>
 			<FieldInserter placeholder={ keyPlaceholder } defaultValue={ item.key } items={ keysList } onSelect={ updateKey } onChange={ updateKey } />
 			<FieldInserter placeholder={ valuePlaceholder } defaultValue={ item.value } items={ values } onSelect={ updateValue } onChange={ updateValue } />
 			<Button variant="link" isDestructive={ true } onClick={ () => remove( item.id ) } text={ __( 'Remove', 'meta-box-builder' ) } />

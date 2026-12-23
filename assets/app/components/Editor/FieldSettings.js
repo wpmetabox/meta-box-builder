@@ -1,5 +1,5 @@
+import { memo } from "@wordpress/element";
 import { createPortal, memo } from "@wordpress/element";
-import { isEqual } from 'lodash';
 import useActiveField from "../../hooks/useActiveField";
 import useFieldSettingsPanel from "../../hooks/useFieldSettingsPanel";
 import useFieldTypes from "../../hooks/useFieldTypes";
@@ -70,5 +70,5 @@ export default memo( FieldSettings, ( prev, next ) => {
 	delete prev.field.fields;
 	delete next.field.fields;
 
-	return prev.parent === next.parent && isEqual( prev.field, next.field );
+	return prev.parent === next.parent && JSON.stringify( prev.field ) === JSON.stringify( next.field );
 } );
