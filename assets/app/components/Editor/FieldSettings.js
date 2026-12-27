@@ -1,4 +1,3 @@
-import { memo } from "@wordpress/element";
 import { createPortal, memo } from "@wordpress/element";
 import useActiveField from "../../hooks/useActiveField";
 import useFieldSettingsPanel from "../../hooks/useFieldSettingsPanel";

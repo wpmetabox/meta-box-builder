@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
-import { isEqual } from 'lodash';
 import { buildFieldsTree, lists } from '../list-functions';
 import useSettings from './useSettings';
 
@@ -27,8 +26,8 @@ const useUnsavedChanges = () => {
 		const currentTitle = document.querySelector( '#post_title' )?.value;
 		const currentName = document.querySelector( '#post_name' )?.textContent;
 
-		const settingsChanged = !isEqual( currentSettings, initialSettings.current );
-		const fieldsChanged = !isEqual( currentFields, initialFields.current );
+		const settingsChanged = JSON.stringify( currentSettings ) !== JSON.stringify( initialSettings.current );
+		const fieldsChanged = JSON.stringify( currentFields ) !== JSON.stringify( initialFields.current );
 		const titleChanged = currentTitle !== initialTitle.current;
 		const nameChanged = currentName !== initialName.current;
 

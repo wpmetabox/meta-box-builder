@@ -19,7 +19,7 @@ const KeyValue = ( {
 	...rest
 } ) => {
 	const items = maybeArrayToObject( defaultValue, 'id' );
-	const list = Object.values( items || {} );
+	const list = Object.values( items || {} ).map( item => ( { ...item } ) );
 
 	const add = () => {
 		const newItem = { key: '', value: '', id: uniqid() };
@@ -103,7 +103,6 @@ const Item = ( { keysList, valuesList, item, remove, keyPlaceholder, valuePlaceh
 				className="og-field-column--drag dashicons dashicons-menu"
 				style={ { cursor: 'move' } }
 				title={ __( 'Drag to reorder', 'meta-box-builder' ) }
-				aria-label={ __( 'Drag to reorder', 'meta-box-builder' ) }
 			/>
 			<FieldInserter placeholder={ keyPlaceholder } defaultValue={ item.key } items={ keysList } onSelect={ updateKey } onChange={ updateKey } />
 			<FieldInserter placeholder={ valuePlaceholder } defaultValue={ item.value } items={ values } onSelect={ updateValue } onChange={ updateValue } />
