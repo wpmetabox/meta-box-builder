@@ -1,7 +1,6 @@
 import { lazy, memo, Suspense, useCallback, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { isEqual } from 'lodash';
-import { inside, ucwords } from "../../functions";
+import { areFieldPropsEqual, inside, ucwords } from "../../functions";
 import useActiveField from "../../hooks/useActiveField";
 import useColumns from "../../hooks/useColumns";
 import { useFetch } from "../../hooks/useFetch";
@@ -242,9 +241,4 @@ const normalize = f => {
 };
 
 // Still need to memoize the field preview because group loads this component separately for each sub-field.
-export default memo( FieldPreview, ( prev, next ) => {
-	delete prev.field.fields;
-	delete next.field.fields;
-
-	return prev.parent === next.parent && isEqual( prev.field, next.field );
-} );
+export default memo( FieldPreview, areFieldPropsEqual );

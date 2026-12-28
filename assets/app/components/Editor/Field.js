@@ -1,7 +1,7 @@
 import { memo } from "@wordpress/element";
-import { isEqual } from 'lodash';
 import FieldPreview from "./FieldPreview";
 import FieldSettings from './FieldSettings';
+import { areFieldPropsEqual } from "../../functions";
 
 const Field = ( { field, parent = '', ...fieldActions } ) => field.type && (
 	<>
@@ -10,9 +10,4 @@ const Field = ( { field, parent = '', ...fieldActions } ) => field.type && (
 	</>
 );
 
-export default memo( Field, ( prev, next ) => {
-	delete prev.field.fields;
-	delete next.field.fields;
-
-	return prev.parent === next.parent && isEqual( prev.field, next.field );
-} );
+export default memo( Field, areFieldPropsEqual );

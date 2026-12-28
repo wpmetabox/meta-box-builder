@@ -172,3 +172,11 @@ export const isMac = () => {
 	// Fallback (desktop-focused)
 	return navigator.platform === 'MacIntel';
 }
+
+// memo() comparator for field components. JSON.stringify, not isEqual: reordering key/value items only changes the key order.
+export const areFieldPropsEqual = ( prev, next ) => {
+	delete prev.field.fields;
+	delete next.field.fields;
+
+	return prev.parent === next.parent && ( prev.field === next.field || JSON.stringify( prev.field ) === JSON.stringify( next.field ) );
+};

@@ -24,6 +24,11 @@
 		margin-left: 6px;
 	}
 
+	&-column--drag {
+		margin-top: 10px;
+		cursor: move;
+	}
+
 	&--divider {
 		border-bottom: 0;
 		border-color: var(--color-light);
