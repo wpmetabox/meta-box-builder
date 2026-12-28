@@ -5,6 +5,7 @@ import useFieldTypes from "../../hooks/useFieldTypes";
 import getList from "../../list-functions";
 import ExtensionNotice from "./ExtensionNotice";
 import Panel from "../Panels/FieldSettings/Panel";
+import { areFieldPropsEqual } from "../../functions";
 
 const FieldSettings = ( { field, parent, updateField } ) => {
 	const isActive = useActiveField( state => state.fieldId === field._id );
@@ -65,9 +66,4 @@ const SubFieldSettings = ( { field, parent } ) => {
 };
 
 // Still need to memoize the field settings because group loads this component separately for each sub-field.
-export default memo( FieldSettings, ( prev, next ) => {
-	delete prev.field.fields;
-	delete next.field.fields;
-
-	return prev.parent === next.parent && ( prev.field === next.field || JSON.stringify( prev.field ) === JSON.stringify( next.field ) );
-} );
+export default memo( FieldSettings, areFieldPropsEqual );
