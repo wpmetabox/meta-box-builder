@@ -13,5 +13,5 @@ export default memo( Field, ( prev, next ) => {
 	delete prev.field.fields;
 	delete next.field.fields;
 
-	return prev.parent === next.parent && JSON.stringify( prev.field ) === JSON.stringify( next.field );
+	return prev.parent === next.parent && ( prev.field === next.field || JSON.stringify( prev.field ) === JSON.stringify( next.field ) );
 } );

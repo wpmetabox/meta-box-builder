@@ -1,6 +1,5 @@
 import { lazy, memo, Suspense, useCallback, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { isEqual } from 'lodash';
 import { inside, ucwords } from "../../functions";
 import useActiveField from "../../hooks/useActiveField";
 import useColumns from "../../hooks/useColumns";
@@ -246,5 +245,5 @@ export default memo( FieldPreview, ( prev, next ) => {
 	delete prev.field.fields;
 	delete next.field.fields;
 
-	return prev.parent === next.parent && isEqual( prev.field, next.field );
+	return prev.parent === next.parent && ( prev.field === next.field || JSON.stringify( prev.field ) === JSON.stringify( next.field ) );
 } );

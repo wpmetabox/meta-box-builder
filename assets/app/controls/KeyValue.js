@@ -101,7 +101,6 @@ const Item = ( { keysList, valuesList, item, remove, keyPlaceholder, valuePlaceh
 		<div className="og-attribute mb-ruleset__rule">
 			<span
 				className="og-field-column--drag dashicons dashicons-menu"
-				style={ { cursor: 'move' } }
 				title={ __( 'Drag to reorder', 'meta-box-builder' ) }
 			/>
 			<FieldInserter placeholder={ keyPlaceholder } defaultValue={ item.key } items={ keysList } onSelect={ updateKey } onChange={ updateKey } />

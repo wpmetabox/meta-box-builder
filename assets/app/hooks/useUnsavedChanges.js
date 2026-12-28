@@ -10,8 +10,8 @@ const useUnsavedChanges = () => {
 	const initialName = useRef( null );
 
 	const captureInitialState = () => {
-		initialSettings.current = useSettings.getState().settings;
-		initialFields.current = buildFieldsTree();
+		initialSettings.current = JSON.stringify( useSettings.getState().settings );
+		initialFields.current = JSON.stringify( buildFieldsTree() );
 		initialTitle.current = document.querySelector( '#post_title' )?.value;
 		initialName.current = document.querySelector( '#post_name' )?.textContent;
 		setHasUnsavedChanges( false );
@@ -21,13 +21,13 @@ const useUnsavedChanges = () => {
 	useEffect( captureInitialState, [] );
 
 	const detectChanges = () => {
-		const currentSettings = useSettings.getState().settings;
-		const currentFields = buildFieldsTree();
+		const currentSettings = JSON.stringify( useSettings.getState().settings );
+		const currentFields = JSON.stringify( buildFieldsTree() );
 		const currentTitle = document.querySelector( '#post_title' )?.value;
 		const currentName = document.querySelector( '#post_name' )?.textContent;
 
-		const settingsChanged = JSON.stringify( currentSettings ) !== JSON.stringify( initialSettings.current );
-		const fieldsChanged = JSON.stringify( currentFields ) !== JSON.stringify( initialFields.current );
+		const settingsChanged = currentSettings !== initialSettings.current;
+		const fieldsChanged = currentFields !== initialFields.current;
 		const titleChanged = currentTitle !== initialTitle.current;
 		const nameChanged = currentName !== initialName.current;
 
