@@ -36,6 +36,13 @@ class Tabs {
 					'required'    => true,
 					'description' => __( 'Use only lowercase letters, numbers, underscores (and be careful dashes).', 'meta-box-builder' ),
 				] ),
+				Control::Input( 'order', [
+					'type'        => 'number',
+					'min'         => 0,
+					'step'        => 1,
+					'label'       => __( 'Tab order', 'meta-box-builder' ),
+					'description' => __( 'Tabs with lower numbers appear first.', 'meta-box-builder' ),
+				], '' ),
 				Control::Radio( 'icon_type', [
 					'label'   => __( 'Icon type', 'meta-box-builder' ),
 					'options' => [
@@ -140,11 +147,12 @@ class Tabs {
 			// Remove field ID prefix for tabs.
 			$field['id'] = $this->get_field_id_without_prefix( $field['id'], $prefix );
 
-			if ( ! $icon ) {
-				$tabs[ $field['id'] ] = $label;
-			} else {
-				$tabs[ $field['id'] ] = compact( 'label', 'icon' );
+			$order = filter_var( Arr::get( $field, 'order' ), FILTER_VALIDATE_INT, [ 'options' => [ 'min_range' => 0 ] ] );
+			$tab   = $icon || false !== $order ? compact( 'label', 'icon' ) : $label;
+			if ( false !== $order ) {
+				$tab['order'] = $order;
 			}
+			$tabs[ $field['id'] ] = $tab;
 		}
 
 		$settings['tabs'] = $tabs;
