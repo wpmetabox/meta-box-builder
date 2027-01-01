@@ -157,4 +157,16 @@ class TabsTest extends WP_UnitTestCase {
 
 		$this->assertSame( $tabs, $settings['tabs'] );
 	}
+
+	public function testTabOrderIgnoresInvalidValues() {
+		foreach ( [ '1.5', '.5', '-1', '1e2', 'abc' ] as $order ) {
+			$settings = ( new Tabs() )->parse_meta_box_settings( [
+				'fields' => [
+					[ 'id' => 'a', 'type' => 'tab', 'name' => 'A', 'order' => $order ],
+				],
+			] );
+
+			$this->assertSame( 'A', $settings['tabs']['a'], "Order: $order" );
+		}
+	}
 }

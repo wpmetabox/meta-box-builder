@@ -38,6 +38,8 @@ class Tabs {
 				] ),
 				Control::Input( 'order', [
 					'type'        => 'number',
+					'min'         => 0,
+					'step'        => 1,
 					'label'       => __( 'Tab order', 'meta-box-builder' ),
 					'description' => __( 'Tabs with lower numbers appear first.', 'meta-box-builder' ),
 				], '' ),
@@ -145,10 +147,10 @@ class Tabs {
 			// Remove field ID prefix for tabs.
 			$field['id'] = $this->get_field_id_without_prefix( $field['id'], $prefix );
 
-			$order = Arr::get( $field, 'order' );
-			$tab   = $icon || is_numeric( $order ) ? compact( 'label', 'icon' ) : $label;
-			if ( is_numeric( $order ) ) {
-				$tab['order'] = (int) $order;
+			$order = filter_var( Arr::get( $field, 'order' ), FILTER_VALIDATE_INT, [ 'options' => [ 'min_range' => 0 ] ] );
+			$tab   = $icon || false !== $order ? compact( 'label', 'icon' ) : $label;
+			if ( false !== $order ) {
+				$tab['order'] = $order;
 			}
 			$tabs[ $field['id'] ] = $tab;
 		}
