@@ -1,6 +1,7 @@
 <?php
 
 use MBBParser\Unparsers\MetaBox;
+use MBB\Extensions\Tabs;
 
 class TabsTest extends WP_UnitTestCase {
 	public function testTabNormalization() {
@@ -109,5 +110,51 @@ class TabsTest extends WP_UnitTestCase {
 				$this->assertEquals( $case['input']['meta_box']['tabs'], $result['meta_box']['tabs'], "[$caseName] 'tabs' in 'meta_box' should match" );
 			}
 		}
+	}
+
+	public function testTabOrder() {
+		$settings = ( new Tabs() )->parse_meta_box_settings( [
+			'fields' => [
+				[ 'id' => 'a', 'type' => 'tab', 'name' => 'A', 'order' => '2' ],
+				[ 'id' => 'b', 'type' => 'tab', 'name' => 'B', 'icon' => 'share', 'order' => '0' ],
+				[ 'id' => 'c', 'type' => 'tab', 'name' => 'C', 'order' => '' ],
+				[ 'id' => 'd', 'type' => 'tab', 'name' => 'D', 'icon' => 'share' ],
+			],
+		] );
+
+		$this->assertSame( [
+			'a' => [ 'label' => 'A', 'icon' => '', 'order' => 2 ],
+			'b' => [ 'label' => 'B', 'icon' => 'dashicons-share', 'order' => 0 ],
+			'c' => 'C',
+			'd' => [ 'label' => 'D', 'icon' => 'dashicons-share' ],
+		], $settings['tabs'] );
+	}
+
+	public function testTabOrderRoundTrip() {
+		$tabs = [
+			'contact' => [ 'label' => 'Contact', 'icon' => '', 'order' => 2 ],
+			'social'  => [ 'label' => 'Social', 'icon' => 'dashicons-share', 'order' => 0 ],
+			'other'   => 'Other',
+		];
+
+		$unparser = new MetaBox( [
+			'$schema' => 'https://schemas.metabox.io/field-group.json',
+			'id'      => 'test-tab-order',
+			'title'   => 'Test tab order',
+			'tabs'    => $tabs,
+			'fields'  => [
+				[ 'id' => 'phone', 'type' => 'text', 'tab' => 'contact' ],
+				[ 'id' => 'twitter', 'type' => 'text', 'tab' => 'social' ],
+				[ 'id' => 'note', 'type' => 'text', 'tab' => 'other' ],
+			],
+		] );
+		$unparser->unparse();
+		$result = $unparser->get_settings();
+
+		$settings = ( new Tabs() )->parse_meta_box_settings( [
+			'fields' => array_values( $result['fields'] ),
+		] );
+
+		$this->assertSame( $tabs, $settings['tabs'] );
 	}
 }

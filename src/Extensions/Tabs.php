@@ -146,16 +146,11 @@ class Tabs {
 			$field['id'] = $this->get_field_id_without_prefix( $field['id'], $prefix );
 
 			$order = Arr::get( $field, 'order' );
-
+			$tab   = $icon || is_numeric( $order ) ? compact( 'label', 'icon' ) : $label;
 			if ( is_numeric( $order ) ) {
-				$tabs[ $field['id'] ] = [
-					'label' => $label,
-					'icon'  => $icon,
-					'order' => (int) $order,
-				];
-			} else {
-				$tabs[ $field['id'] ] = $icon ? compact( 'label', 'icon' ) : $label;
+				$tab['order'] = (int) $order;
 			}
+			$tabs[ $field['id'] ] = $tab;
 		}
 
 		$settings['tabs'] = $tabs;
